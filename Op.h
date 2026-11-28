@@ -227,6 +227,7 @@ typedef struct op_set_variable
 	Op super;
 	size_t variable_number;
 	Op *value;
+	Op *indexs;
 
 }OpSetVariable;
 

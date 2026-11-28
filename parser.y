@@ -301,7 +301,17 @@ statement:
       		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
       		free($1);
       }
-      
+      | IDENTIFIER '[' expression ']' '=' expression ';'
+      {
+      		size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $1);
+      		OpSetVariable *op = (OpSetVariable*)OpSetVariable_new() ;
+      		$$ = (Op*)op;
+      		OpSetVariable_set_variable_number(op, var_num);
+      		OpSetVariable_set_value(op, (Op*)$6);
+      		OpSetVariable_set_indexs(op, (Op*)$3);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		free($1);
+      }
       | IDENTIFIER '(' call_args ')' ';'
       {
       		if(OpParser_get_inside_module(p) > 0)

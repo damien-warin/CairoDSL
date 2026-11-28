@@ -144,6 +144,165 @@ void OpVariable_copy(OpVariable *self, OpVariable *other)
 	}
 }
 
+//Be carreful no check on type or other is done here.
+static int _OpVariable_set_double_at_index(OpVariable *self, size_t index, double val, String *err_msg)
+{
+	if(index >= self->number_of_elements)
+	{
+		String_empty(err_msg);
+		String_append_printf(err_msg, "Trying to record DOUBLE value in an offset %zu >= %zu elements in array.", index, self->number_of_elements);
+		return -1;
+	}
+	self->vs[index] = val;
+	return 0;
+}
+
+
+//Be carreful no check on type or other is done here.
+static int _OpVariable_set_char_string_at_index(OpVariable *self, size_t index, const char *text, String *err_msg)
+{
+	if(index >= self->number_of_elements)
+	{
+		String_empty(err_msg);
+		String_append_printf(err_msg, "Trying to record STRING value in an offset %zu >= %zu elements in array.", index, self->number_of_elements);
+		return -1;
+	}
+	if(self->strings[index] != NULL)
+		free(self->strings[index]);
+	self->strings[index] = strdup(text);
+	return 0;
+}
+
+int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *indexs, size_t nb_indexs, String *err_msg)
+{
+	if(nb_indexs == 1)
+	{
+		switch(self->type)
+		{
+		case NONE :
+		case DOUBLE :
+		case STRING :	String_empty(err_msg);
+						String_append_printf(err_msg, "Trying to record values in a non array variable");
+						return -1;
+						break;
+		case DOUBLES : 	if(other->type == DOUBLE)
+						{
+							return _OpVariable_set_double_at_index(self, indexs[0], other->v, err_msg);
+						}
+						else if(other->type == DOUBLES)
+						{
+							if(other->number_of_elements == 0)
+							{
+								String_empty(err_msg);
+								String_append_printf(err_msg, "Trying to record value from an empty array.");
+								return -1;
+							}
+							return _OpVariable_set_double_at_index(self, indexs[0], other->vs[0], err_msg);
+						}
+						else
+						{
+							String_empty(err_msg);
+							String_append_printf(err_msg, "Trying to record a value from incompatible type.");
+							return -1;
+						}
+		case STRINGS :	if(other->type == STRING)
+						{
+
+							return _OpVariable_set_char_string_at_index(self, indexs[0], other->string, err_msg);
+							break;
+						}
+						else if(other->type == STRINGS)
+						{
+							if(other->number_of_elements == 0)
+							{
+								String_empty(err_msg);
+								String_append_printf(err_msg, "Trying to record value from an empty array.");
+								return -1;
+							}
+							return _OpVariable_set_char_string_at_index(self, indexs[0], other->strings[0], err_msg);
+							break;
+						}
+						else
+						{
+							String_empty(err_msg);
+							String_append_char_string(err_msg, "Trying to record a value from incompatible type.");
+							return -1;
+						}
+		}
+	}
+	else
+	{
+		if(self->type != other->type)
+		{
+			if(self->type == DOUBLES && other->type == DOUBLE)
+			{
+				size_t cmpt;
+				for(cmpt = 0; cmpt < nb_indexs; cmpt++)
+				{
+					int ret = _OpVariable_set_double_at_index(self, indexs[cmpt], other->v, err_msg);
+					if(ret == -1)
+						return ret;
+				}
+			}
+			else if(self->type == STRINGS && other->type == STRING)
+			{
+				size_t cmpt;
+				for(cmpt = 0; cmpt < nb_indexs; cmpt++)
+				{
+					int ret =  _OpVariable_set_char_string_at_index(self, indexs[cmpt], other->string, err_msg);
+					if(ret == -1)
+						return ret;
+				}
+			}
+			else
+			{
+				String_empty(err_msg);
+				String_append_printf(err_msg, "Trying to record values from incompatible types.");
+				return -1;
+			}
+		}
+		else
+		{
+			if(nb_indexs > other->number_of_elements)
+			{
+				String_empty(err_msg);
+				String_append_printf(err_msg, "Trying to record value from a offset %zu >= %zu elements in org array.", nb_indexs, other->number_of_elements);
+				return -1;
+			}
+			switch(self->type)
+			{
+			case NONE :
+			case DOUBLE :
+			case STRING :	String_empty(err_msg);
+							String_append_printf(err_msg, "Trying to record values in a non array variable");
+							return -1;
+							break;
+			case DOUBLES : {
+								size_t cmpt;
+								for(cmpt = 0; cmpt < nb_indexs; cmpt++)
+								{
+									int ret = _OpVariable_set_double_at_index(self, indexs[cmpt], other->vs[cmpt], err_msg);
+									if(ret == -1)
+										return ret;
+								}
+								break;
+							}
+			case STRINGS :	{
+								size_t cmpt;
+								for(cmpt = 0; cmpt < nb_indexs; cmpt++)
+								{
+									int ret = _OpVariable_set_char_string_at_index(self, indexs[cmpt], other->strings[cmpt], err_msg);
+									if(ret == -1)
+										return ret;
+								}
+								break;
+							}
+			}
+		}
+	}
+	return 0;
+}
+
 void OpVariable_print(OpVariable *self)
 {
 	int cmpt;
@@ -652,6 +811,26 @@ int OpContext_copy_current_to_variable(OpContext *self, size_t var_num)
 	return 0;
 }
 
+int OpContext_copy_current_to_variable_with_indexs(OpContext *self, Op *sender, size_t var_num, size_t *indexs, size_t nb_indexs)
+{
+	String err_msg;
+	int ret;
+	OpVariable *var;
+	if(self->number_of_variables < var_num + 1)
+		return -1;
+	var = self->variables[var_num];
+
+	log_trace("Copying Internal state to '%s'@%zu\n", OpVariable_get_name(var), var_num);
+	OpVariable_print(&self->current_value);
+	String_init(&err_msg);
+	ret = OpVariable_copy_with_indexs(var, &self->current_value, indexs, nb_indexs, &err_msg);
+	if(ret != 0)
+		OpContext_set_running_state(self, sender, Error, String_get_char_string(&err_msg));
+	String_finalize(&err_msg);
+	OpVariable_print(var);
+	return ret;
+}
+
 OpVariable *OpContext_get_current_value(OpContext *self)
 {
 	return &self->current_value;
@@ -911,7 +1090,7 @@ int Op_execute_get_double(Op *self, Op *sender, OpContext *ctx, double *d)
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s bad operande type", sender->isa->name);
+			String_append_printf(&m, "%s trying to get DOUBLE into an incompatible type", sender->isa->name);
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -950,7 +1129,7 @@ int Op_execute_get_doubles(Op *self, Op *sender, OpContext *ctx, double **d, siz
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s bad operandes", sender->isa->name);
+			String_append_printf(&m, "%s trying to get DOUBLES into an incompatible type", sender->isa->name);
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -990,7 +1169,7 @@ int Op_execute_get_string(Op *self, Op *sender, OpContext *ctx, const char **s)
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s bad operande type", sender->isa->name);
+			String_append_printf(&m, "%s trying to get STRING into an incompatible type", sender->isa->name);
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -1029,7 +1208,7 @@ int Op_execute_get_strings(Op *self, Op *sender, OpContext *ctx, const char * co
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s bad operandes", sender->isa->name);
+			String_append_printf(&m, "%s trying t get STRINGS into an incompatible type", sender->isa->name);
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -2212,19 +2391,21 @@ OpIsa OpSetVariable_isa = {
 		.terminate = (void(*)(Op*))OpSetVariable_terminate,
 		.fix_operandes = (int(*)(Op*, OpContext*))OpSetVariable_fix_operandes,
 		.execute = (int(*)(Op*, OpContext*))OpSetVariable_execute,
-		.check_args = NULL
+		.check_args = (int(*)(Op*, OpContext*))OpSetVariable_check_args
 };
 
 void OpSetVariable_init(OpSetVariable *self)
 {
 	Op_init(&self->super);
 	self->value = NULL;
+	self->indexs = NULL;
 }
 
 void OpSetVariable_terminate(OpSetVariable *self)
 {
 	Op_terminate(&self->super);
 	_OpSetVariable_set_value(self, NULL);
+	_OpSetVariable_set_indexs(self, NULL);
 }
 
 void OpSetVariable_set_variable_number(OpSetVariable *self, size_t n)
@@ -2233,6 +2414,7 @@ void OpSetVariable_set_variable_number(OpSetVariable *self, size_t n)
 }
 
 #define OPSETVAR_VALUE 0
+#define OPSETVAR_INDEXS 1
 
 void OpSetVariable_set_value(OpSetVariable *self, Op *op)
 {
@@ -2244,6 +2426,16 @@ void _OpSetVariable_set_value(OpSetVariable *self, Op *op)
 	OP_SET_OPERANDE(self, value, op);
 }
 
+void OpSetVariable_set_indexs(OpSetVariable *self, Op *op)
+{
+	OP_ADD_OPERANDE(self, op, OPSETVAR_INDEXS);
+}
+
+void _OpSetVariable_set_indexs(OpSetVariable *self, Op *op)
+{
+	OP_SET_OPERANDE(self, indexs, op);
+}
+
 int OpSetVariable_fix_operandes(OpSetVariable *self, OpContext *ctx)
 {
 	int ret = -1;
@@ -2251,17 +2443,93 @@ int OpSetVariable_fix_operandes(OpSetVariable *self, OpContext *ctx)
 	{
 		ret = 0;
 		_OpSetVariable_set_value(self, self->super.operandes[OPSETVAR_VALUE]);
+		if(self->super.nb_ops >= 2)
+			_OpSetVariable_set_indexs(self, self->super.operandes[OPSETVAR_INDEXS]);
 	}
 	return ret;
+}
+
+int OpSetVariable_check_args(OpSetVariable *self, OpContext *ctx)
+{
+	if(self->value != NULL)
+		return 0;
+	return -1;
 }
 
 int OpSetVariable_execute(OpSetVariable *self, OpContext *ctx)
 {
 	int ret = 0;
-	if(self->value != NULL)
-		ret = Op_execute(self->value, ctx);
+	ret = Op_execute(self->value, ctx);
 	if(ret == 0)
-		ret = OpContext_copy_current_to_variable(ctx, self->variable_number);
+	{
+		double *i;
+		size_t *indexs;
+		size_t nb, cpt;
+		if(self->indexs != NULL)
+		{
+			OpVariable value;
+			OpVariable_init(&value);
+			OpVariable_copy(&value, OpContext_get_current_value(ctx));
+			ret = Op_execute(self->indexs, ctx);
+			if(ret == 0)
+			{
+				OpVariable *v = OpContext_get_current_value(ctx);
+				if(OpVariable_get_type(v) == DOUBLE)
+				{
+					nb = 1;
+					i = NULL;
+				}
+				else if(OpVariable_get_type(v) == DOUBLES)
+				{
+					nb = OpVariable_get_number_elements(v);
+					i = OpVariable_get_doubles(v);
+				}
+				else
+				{
+					ret = -1;
+					OpContext_set_running_state(ctx, (Op*)self, Error, "Not compatible type given for indexs");
+				}
+				if(ret == 0)
+				{
+					indexs = malloc(nb * sizeof(size_t));
+					if(OpVariable_get_type(v) == DOUBLE)
+					{
+						if(OpVariable_get_double(v) < 0)
+						{
+							ret = -1;
+							OpContext_set_running_state(ctx, (Op*)self, Error, "Negative index while set in var");
+						}
+						else
+						{
+							indexs[0] = (size_t)OpVariable_get_double(v);
+						}
+					}
+					else
+					{
+						for(cpt = 0; cpt < nb; cpt++)
+						{
+							if(i[cpt] < 0)
+							{
+								ret = -1;
+								OpContext_set_running_state(ctx, (Op*)self, Error, "Negative index while set in var");
+							}
+							else
+							{
+								indexs[cpt] = (size_t)(i[cpt]);
+							}
+						}
+					}
+					OpContext_copy_variable_to_current_value(ctx, &value);
+					if(ret == 0)
+						ret = OpContext_copy_current_to_variable_with_indexs(ctx, (Op*)self, self->variable_number, indexs, nb);
+					free(indexs);
+				}
+			}
+			OpVariable_terminate(&value);
+		}
+		else
+			ret = OpContext_copy_current_to_variable(ctx, self->variable_number);
+	}
 	return ret;
 }
 
@@ -2411,7 +2679,7 @@ int Op2_execute(Op2 *self, OpContext *ctx)
 
 int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg)
 {
-	int ret = -1;
+	int ret = 0;
 	if(OpVariable_get_type(v2) == DOUBLE)
 	{
 		int d2 = (int)OpVariable_get_double(v2);
@@ -2462,8 +2730,85 @@ int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *er
 			String_append_printf(err_msg, "Trying to access element with negative index [%d]", d2);
 		}
 	}
+	else if(OpVariable_get_type(v2) == DOUBLES)
+	{
+		double *d2 = OpVariable_get_doubles(v2);
+		switch(OpVariable_get_type(v1))
+		{
+		case NONE :		break;
+		case DOUBLE: 	break;
+		case DOUBLES :	{
+							size_t cmpt;
+							double *d1 = OpVariable_get_doubles(v1), dres;
+							OpVariable_set_type(res, DOUBLES);
+							for(cmpt = 0; cmpt < OpVariable_get_number_elements(v2); cmpt++)
+							{
+								size_t i = d2[cmpt];
+								if(i < 0 || i >= OpVariable_get_number_elements(v1))
+								{
+									ret = -1;
+									String_empty(err_msg);
+									String_append_printf(err_msg, "Trying to access element %zu which is outside array of %zu elements", i, OpVariable_get_number_elements(v1));
+									break;
+								}
+								dres = d1[i];
+								ret = OpVariable_append_double(res, dres);
+								if(ret == -1)
+									break;
+							}
+						}
+						break;
+		case STRING :	{
+							size_t cmpt;
+							char cres[2];
+							cres[1] = '\0';
+							OpVariable_set_type(res, STRINGS);
+							const char *s = OpVariable_get_string(v1);
+							for(cmpt = 0; cmpt < OpVariable_get_number_elements(v2); cmpt++)
+							{
+								size_t i = d2[cmpt];
+								if(i < 0 || i >= OpVariable_get_number_elements(v1) - 1)//nb_elements is size not len
+								{
+									ret = -1;
+									String_empty(err_msg);
+									String_append_printf(err_msg, "Trying to access element %zu which is outside array of %zu elements", i, OpVariable_get_number_elements(v1));
+									break;
+								}
+								cres[0] = s[i];
+								ret = OpVariable_append_string(res, cres);
+								if(ret == -1)
+									break;
+							}
+						}
+						break;
+		case STRINGS :	{
+							const char * const *s = OpVariable_get_strings(v1);
+							const char *cres;
+							size_t cmpt;
+							double *d1 = OpVariable_get_doubles(v1), dres;
+							OpVariable_set_type(res, STRINGS);
+							for(cmpt = 0; cmpt < OpVariable_get_number_elements(v2); cmpt++)
+							{
+								size_t i = d2[cmpt];
+								if(i < 0 || i >= OpVariable_get_number_elements(v1))
+								{
+									ret = -1;
+									String_empty(err_msg);
+									String_append_printf(err_msg, "Trying to access element %zu which is outside array of %zu elements", i, OpVariable_get_number_elements(v1));
+									break;
+								}
+								cres = s[i];
+								ret = OpVariable_append_string(res, cres);
+								if(ret == -1)
+									break;
+							}
+						}
+						break;
+		}
+	}
 	else
 	{
+		ret = -1;
 		String_empty(err_msg);
 		String_append_char_string(err_msg, "index in [] is not type DOUBLE");
 	}
@@ -2487,7 +2832,7 @@ int check_args_crochets(OpVariable *v1, OpVariable *v2)
 	case STRINGS :
 					break;
 	}
-	if(t2 != DOUBLE)
+	if(t2 != DOUBLE && t2 != DOUBLES)
 		return -1;
 	return ret;
 }
