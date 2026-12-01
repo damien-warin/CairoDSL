@@ -5,6 +5,7 @@
 #include <String.h>
 #include <string.h>
 #include <math.h>
+#include <log.h>
 
 #define D1 42.0
 #define D2 13.0
@@ -38,7 +39,7 @@ int get_first_in_NONE(void)
     if(Op_execute(gf,&c) != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with NONE should not work\n");
+    	log_error("get first with NONE should not work");
     }
 
     Op_free(gf);
@@ -75,22 +76,22 @@ int get_first_in_string(void)
     if(Op_execute(gf,&c) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRING should work\n");
+    	log_error("get first with STRING should work");
     }
     if(OpVariable_get_type(OpContext_get_current_value(&c)) != STRING)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRING should give STRING\n");
+    	log_error("get first with STRING should give STRING");
     }
     if(OpVariable_get_number_elements(OpContext_get_current_value(&c)) != 2)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRING should give single char STRING\n");
+    	log_error("get first with STRING should give single char STRING");
     }
     if(OpVariable_get_string(OpContext_get_current_value(&c))[0] != S1[0])
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRING should give single char STRING %c and not %c\n", S1[0], OpVariable_get_string(OpContext_get_current_value(&c))[0]);
+    	log_error("get first with STRING should give single char STRING %c and not %c", S1[0], OpVariable_get_string(OpContext_get_current_value(&c))[0]);
     }
 
     Op_free(gf);
@@ -127,7 +128,7 @@ int get_first_in_empty_string(void)
     if(Op_execute(gf,&c) != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with empty STRING should not work\n");
+    	log_error("get first with empty STRING should not work");
     }
 
     Op_free(gf);
@@ -165,22 +166,22 @@ int get_first_in_array_of_strings(void)
     if(Op_execute(gf,&c) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRINGS should work\n");
+    	log_error("get first with STRINGS should work");
     }
     if(OpVariable_get_type(OpContext_get_current_value(&c)) != STRING)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRINGS should give STRING\n");
+    	log_error("get first with STRINGS should give STRING");
     }
     if(OpVariable_get_number_elements(OpContext_get_current_value(&c)) != sizeof(S1))
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRINGS should give single char STRING\n");
+    	log_error("get first with STRINGS should give single char STRING");
     }
     if(strcmp(OpVariable_get_string(OpContext_get_current_value(&c)), S1) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRINGS should give STRING %s and not %s\n", S1, OpVariable_get_string(OpContext_get_current_value(&c)));
+    	log_error("get first with STRINGS should give STRING %s and not %s", S1, OpVariable_get_string(OpContext_get_current_value(&c)));
     }
 
     Op_free(gf);
@@ -217,7 +218,7 @@ int get_first_in_array_of_strings_empty(void)
     if(Op_execute(gf,&c) != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with STRINGS empty should not work\n");
+    	log_error("get first with STRINGS empty should not work");
     }
 
     Op_free(gf);
@@ -253,7 +254,7 @@ int get_first_in_array_of_doubles_empty(void)
     if(Op_execute(gf,&c) != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with DOUBLES empty should not work\n");
+    	log_error("get first with DOUBLES empty should not work");
     }
 
     Op_free(gf);
@@ -290,17 +291,17 @@ int get_first_in_array_of_doubles_not_empty(void)
     if(Op_execute(gf,&c) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with DOUBLES should work\n");
+    	log_error("get first with DOUBLES should work");
     }
     if(OpVariable_get_type(OpContext_get_current_value(&c)) != DOUBLE)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with DOUBLES should give DOUBLE\n");
+    	log_error("get first with DOUBLES should give DOUBLE");
     }
     if(double_eq(OpVariable_get_double(OpContext_get_current_value(&c)), D1) != 1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with DOUBLES should give DOUBLE %f and not %f\n", D1, OpVariable_get_double(OpContext_get_current_value(&c)));
+    	log_error("get first with DOUBLES should give DOUBLE %f and not %f", D1, OpVariable_get_double(OpContext_get_current_value(&c)));
     }
 
     Op_free(gf);
@@ -336,7 +337,7 @@ int get_first_in_double(void)
     if(Op_execute(gf,&c) != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "get first with DOUBLE should not work\n");
+    	log_error("get first with DOUBLE should not work");
     }
 
     Op_free(gf);

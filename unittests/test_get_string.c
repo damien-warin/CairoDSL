@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define D1 42.0
 #define D2 13.0
@@ -37,12 +38,12 @@ int get_string_in_string(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != 0)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get string width STRING should work\n");
+    	log_error("get string width STRING should work");
     }
     if(strcmp(s, S1) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get string width STRINGS should give correct result\n");
+    	log_error("get string width STRINGS should give correct result");
     }
 
     Op_free(gv);
@@ -78,12 +79,12 @@ int get_string_in_array_of_strings(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != 0)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get string width STRINGS should work\n");
+    	log_error("get string width STRINGS should work");
     }
     if(strcmp(s, S1) != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "get string width STRINGS should give correct result\n");
+    	log_error("get string width STRINGS should give correct result");
     }
 
     Op_free(gv);
@@ -118,7 +119,7 @@ int get_string_in_array_of_strings_empty(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != -1)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get double width STRINGS empty should give error\n");
+    	log_error("get double width STRINGS empty should give error");
     }
 
     Op_free(gv);
@@ -153,7 +154,7 @@ int get_string_in_array_doubles_empty(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != -1)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get double width DOUBLES empty should give error\n");
+    	log_error("get double width DOUBLES empty should give error");
     }
 
     Op_free(gv);
@@ -190,7 +191,7 @@ int get_string_in_array_doubles_not_empty(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != -1)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get string width DOUBLES not empty should not work\n");
+    	log_error("get string width DOUBLES not empty should not work");
     }
     Op_free(gv);
     OpContext_terminate(&c);
@@ -225,7 +226,7 @@ int get_string_in_double(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != -1)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get string width DOUBLE should not work\n");
+    	log_error("get string width DOUBLE should not work");
     }
 
     Op_free(gv);
@@ -255,7 +256,7 @@ int get_string_in_NONE(void)
     if(Op_execute_get_string(gv, gv, &c, &s) != -1)//Pas ultra propre sender, mais c'est juste pour le nom.
     {
     	ret = -1;
-    	fprintf(stderr, "get string width DOUBLE should not work\n");
+    	log_error("get string width DOUBLE should not work");
     }
 
     Op_free(gv);

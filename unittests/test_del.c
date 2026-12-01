@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define D1 42.0
 #define D11 42.5
@@ -34,22 +35,22 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE - DOUBLE should work\n");
+    	log_error("check DOUBLE - DOUBLE should work");
     }
     if(compute_del(&res, &v1, &v2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE - DOUBLE should work\n");
+    	log_error("compute DOUBLE - DOUBLE should work");
     }
     if(OpVariable_get_number_elements(&res) != 1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE - DOUBLE with same number of elements  nb res = %zu != 1\n", OpVariable_get_number_elements(&res));
+    	log_error("compute DOUBLE - DOUBLE with same number of elements  nb res = %zu != 1", OpVariable_get_number_elements(&res));
     }
     if(double_eq(OpVariable_get_double(&res), D1-D2) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLE - DOUBLE should work : %f != %f\n", OpVariable_get_double(&res), D1-D2);
+    	log_error("result DOUBLE - DOUBLE should work : %f != %f", OpVariable_get_double(&res), D1-D2);
     }
 
     //Check Add DOUBLE - DOUBLES
@@ -66,28 +67,28 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE - DOUBLES should work\n");
+    	log_error("check DOUBLE - DOUBLES should work");
     }
     if(compute_del(&res, &v1, &v2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE - DOUBLES should work\n");
+    	log_error("compute DOUBLE - DOUBLES should work");
     }
     if(OpVariable_get_number_elements(&res) != 2)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE - DOUBLES with same number of elements  nb res = %zu != 2\n", OpVariable_get_number_elements(&res));
+    	log_error("compute DOUBLE - DOUBLES with same number of elements  nb res = %zu != 2", OpVariable_get_number_elements(&res));
     }
     dres = OpVariable_get_doubles(&res);
     if(double_eq(dres[0], D1-D2) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLE - DOUBLES should work : %f[0] != %f\n", dres[0], D1-D2);
+    	log_error("result DOUBLE - DOUBLES should work : %f[0] != %f", dres[0], D1-D2);
     }
     if(double_eq(dres[1], D1-D21) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLE - DOUBLES should work : %f[1] != %f\n", dres[1], D1-D21);
+    	log_error("result DOUBLE - DOUBLES should work : %f[1] != %f", dres[1], D1-D21);
     }
 
     //Check Add DOUBLES - DOUBLE
@@ -104,28 +105,28 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES - DOUBLE should work\n");
+    	log_error("check DOUBLES - DOUBLE should work");
     }
     if(compute_del(&res, &v1, &v2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLES - DOUBLE should work\n");
+    	log_error("compute DOUBLES - DOUBLE should work");
     }
     if(OpVariable_get_number_elements(&res) != 2)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLES - DOUBLE with same number of elements  nb res = %zu != 2\n", OpVariable_get_number_elements(&res));
+    	log_error("compute DOUBLES - DOUBLE with same number of elements  nb res = %zu != 2", OpVariable_get_number_elements(&res));
     }
     dres = OpVariable_get_doubles(&res);
     if(double_eq(dres[0], D1-D2) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLES - DOUBLE should work : %f[0] != %f\n", dres[0], D1-D2);
+    	log_error("result DOUBLES - DOUBLE should work : %f[0] != %f", dres[0], D1-D2);
     }
     if(double_eq(dres[1], D11-D2) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLES - DOUBLE should work : %f[1] != %f\n", dres[1], D11-D2);
+    	log_error("result DOUBLES - DOUBLE should work : %f[1] != %f", dres[1], D11-D2);
     }
 
     //Check Add DOUBLES - DOUBLES
@@ -143,35 +144,35 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES - DOUBLES with same number of elements should work\n");
+    	log_error("check DOUBLES - DOUBLES with same number of elements should work");
     }
     if(compute_del(&res, &v1, &v2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLES - DOUBLES with same number of elements  should work\n");
+    	log_error("compute DOUBLES - DOUBLES with same number of elements  should work");
     }
     if(OpVariable_get_number_elements(&res) != 2)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLES - DOUBLES with same number of elements  nb res = %zu != 2\n", OpVariable_get_number_elements(&res));
+    	log_error("compute DOUBLES - DOUBLES with same number of elements  nb res = %zu != 2", OpVariable_get_number_elements(&res));
     }
     dres = OpVariable_get_doubles(&res);
     if(double_eq(dres[0], D1-D2) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLES - DOUBLES with same number of elements  should work : %f[0] != %f\n", dres[0], D1-D2);
+    	log_error("result DOUBLES - DOUBLES with same number of elements  should work : %f[0] != %f", dres[0], D1-D2);
     }
     if(double_eq(dres[1], D11-D21) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLES - DOUBLES with same number of elements  should work : %f[1] != %f\n", dres[1], D11-D21);
+    	log_error("result DOUBLES - DOUBLES with same number of elements  should work : %f[1] != %f", dres[1], D11-D21);
     }
     //Check Add DOUBLES - DOUBLES different sizes
     OpVariable_append_double(&v2, D21);
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES - DOUBLES with different sizes shouldn't work\n");
+    	log_error("check DOUBLES - DOUBLES with different sizes shouldn't work");
     }
 
 
@@ -186,7 +187,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING - STRING shouldn't work\n");
+    	log_error("check STRING - STRING shouldn't work");
     }
 
     //Check Add STRING - STRINGS
@@ -201,7 +202,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING - STRINGS shouldn't work\n");
+    	log_error("check STRING - STRINGS shouldn't work");
     }
 
     //Check Add STRINGS - STRING
@@ -216,7 +217,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS - STRING shouldn't work\n");
+    	log_error("check STRINGS - STRING shouldn't work");
     }
 
     //Check Add STRINGS - STRINGS
@@ -232,7 +233,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS - STRINGS shouldn't work\n");
+    	log_error("check STRINGS - STRINGS shouldn't work");
     }
 
     //Check Add DOUBLE - STRING
@@ -244,7 +245,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE - STRING shouldn't work\n");
+    	log_error("check DOUBLE - STRING shouldn't work");
     }
 
     //Check Add DOUBLE - STRINGS
@@ -257,7 +258,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE - STRINGS shouldn't work\n");
+    	log_error("check DOUBLE - STRINGS shouldn't work");
     }
 
 
@@ -270,7 +271,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES - STRING shouldn't work\n");
+    	log_error("check DOUBLES - STRING shouldn't work");
     }
 
     //Check Add DOUBLES - STRINGS
@@ -283,7 +284,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES - STRINGS shouldn't work\n");
+    	log_error("check DOUBLES - STRINGS shouldn't work");
     }
 
     //Check Add STRING - DOUBLE
@@ -295,7 +296,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING - DOUBLE shouldn't work\n");
+    	log_error("check STRING - DOUBLE shouldn't work");
     }
 
     //Check Add STRING - DOUBLES
@@ -308,7 +309,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING - DOUBLES shouldn't work\n");
+    	log_error("check STRING - DOUBLES shouldn't work");
     }
 
     //Check Add STRINGS - DOUBLE
@@ -320,7 +321,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS - DOUBLE shouldn't work\n");
+    	log_error("check STRINGS - DOUBLE shouldn't work");
     }
 
     //Check Add STRINGS - DOUBLES
@@ -332,7 +333,7 @@ int main(int argc, char **argv)
     if(check_args_del(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS - DOUBLES shouldn't work\n");
+    	log_error("check STRINGS - DOUBLES shouldn't work");
     }
 
 

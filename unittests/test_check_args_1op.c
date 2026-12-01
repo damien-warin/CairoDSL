@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 
 int compteur_compute = 0;
@@ -50,13 +51,13 @@ int main(int argc, char **argv)
     if(compteur_check != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "compteur check should be 0 Context just init : %d\n", compteur_check);
+    	log_error("compteur check should be 0 Context just init : %d", compteur_check);
     }
 
     if(compteur_compute != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "compteur compute should be 0 Context just init : %d\n", compteur_compute);
+    	log_error("compteur compute should be 0 Context just init : %d", compteur_compute);
     }
 
     Op_prerun(o, &c);
@@ -65,19 +66,19 @@ int main(int argc, char **argv)
     if(v != -1)
     {
     	ret = -1;
-    	fprintf(stderr, "Launch shound return -1 with check always -1 : %d\n", v);
+    	log_error("Launch shound return -1 with check always -1 : %d", v);
     }
 
     if(compteur_check != 1)
     {
     	ret = -1;
-    	fprintf(stderr, "compteur check should be 1 with launch, check return -1 should be executed : %d\n", compteur_check);
+    	log_error("compteur check should be 1 with launch, check return -1 should be executed : %d", compteur_check);
     }
 
     if(compteur_compute != 0)
     {
     	ret = -1;
-    	fprintf(stderr, "compteur compute should be 0, check always return -1 : %d\n", compteur_compute);
+    	log_error("compteur compute should be 0, check always return -1 : %d", compteur_compute);
     }
     OpContext_terminate(&c);
     OpProgram_terminate(&p);

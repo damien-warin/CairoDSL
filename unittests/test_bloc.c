@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define NB_ITER 10
 
@@ -28,7 +29,6 @@ OpIsa TestOp = {
 int main(int argc, char **argv)
 {
     int ret = 0;
-
     Op *ob = OpBloc_new();
 
     int cmpt;
@@ -52,7 +52,7 @@ int main(int argc, char **argv)
     if(compteur_compute != NB_ITER)
     {
     	ret = -1;
-    	fprintf(stderr, "All ops, in bloc should be computed : %d != %d\n", compteur_compute, NB_ITER);
+    	log_error("All ops, in bloc should be computed : %d != %d", compteur_compute, NB_ITER);
     }
 
     OpContext_terminate(&c);

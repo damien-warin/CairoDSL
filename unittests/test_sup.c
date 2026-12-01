@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define D1 43.0
 #define D2 42.0
@@ -27,22 +28,22 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE > DOUBLE should work\n");
+    	log_error("check DOUBLE > DOUBLE should work");
     }
     if(compute_sup(&res, &v1, &v2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE > DOUBLE should work\n");
+    	log_error("compute DOUBLE > DOUBLE should work");
     }
     if(OpVariable_get_type(&res) != DOUBLE)
     {
     	ret = -1;
-    	fprintf(stderr, "compute DOUBLE > DOUBLE should give DOUBLE\n");
+    	log_error("compute DOUBLE > DOUBLE should give DOUBLE");
     }
     if(double_eq(OpVariable_get_double(&res), 1) == false)
     {
     	ret = -1;
-    	fprintf(stderr, "result DOUBLE > DOUBLE should work : %f != %d\n", OpVariable_get_double(&res), 1);
+    	log_error("result DOUBLE > DOUBLE should work : %f != %d", OpVariable_get_double(&res), 1);
     }
     //Check not >
     OpVariable_set_double(&v2, D1);
@@ -51,7 +52,7 @@ int main(int argc, char **argv)
     if(double_eq(OpVariable_get_double(&res), 0) == false)
 	{
 		ret = -1;
-		fprintf(stderr, "result DOUBLE > DOUBLE with not > should work : %f != %d\n", OpVariable_get_double(&res), 0);
+		log_error("result DOUBLE > DOUBLE with not > should work : %f != %d", OpVariable_get_double(&res), 0);
 	}
 
     //Check Add DOUBLE > DOUBLES
@@ -65,7 +66,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE > DOUBLES shouldn't work\n");
+    	log_error("check DOUBLE > DOUBLES shouldn't work");
     }
 
 
@@ -80,7 +81,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES > DOUBLE should work\n");
+    	log_error("check DOUBLES > DOUBLE should work");
     }
 
     //Check Add DOUBLES > DOUBLES
@@ -94,7 +95,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES > DOUBLES shouldn't work\n");
+    	log_error("check DOUBLES > DOUBLES shouldn't work");
     }
 
 
@@ -110,7 +111,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING > STRING identicals shouldn't work\n");
+    	log_error("check STRING > STRING identicals shouldn't work");
     }
 
     //Check Add STRING > STRINGS
@@ -123,7 +124,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING > STRINGS shouldn't work\n");
+    	log_error("check STRING > STRINGS shouldn't work");
     }
 
     //Check Add STRINGS > STRING
@@ -136,7 +137,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS > STRING shouldn't work\n");
+    	log_error("check STRINGS > STRING shouldn't work");
     }
 
     //Check Add STRINGS > STRINGS
@@ -150,7 +151,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS > STRINGS identicals shouldn't work\n");
+    	log_error("check STRINGS > STRINGS identicals shouldn't work");
     }
 
     //Check Add DOUBLE > STRING
@@ -162,7 +163,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE > STRING shouldn't work\n");
+    	log_error("check DOUBLE > STRING shouldn't work");
     }
 
     //Check Add DOUBLE > STRINGS
@@ -174,7 +175,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLE > STRINGS shouldn't work\n");
+    	log_error("check DOUBLE > STRINGS shouldn't work");
     }
 
 
@@ -187,7 +188,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES > STRING shouldn't work\n");
+    	log_error("check DOUBLES > STRING shouldn't work");
     }
 
     //Check Add DOUBLES > STRINGS
@@ -199,7 +200,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check DOUBLES > STRINGS shouldn't work\n");
+    	log_error("check DOUBLES > STRINGS shouldn't work");
     }
 
     //Check Add STRING > DOUBLE
@@ -211,7 +212,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING > DOUBLE shouldn't work\n");
+    	log_error("check STRING > DOUBLE shouldn't work");
     }
 
     //Check Add STRING > DOUBLES
@@ -223,7 +224,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRING > DOUBLES shouldn't work\n");
+    	log_error("check STRING > DOUBLES shouldn't work");
     }
 
     //Check Add STRINGS > DOUBLE
@@ -235,7 +236,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS > DOUBLE shouldn't work\n");
+    	log_error("check STRINGS > DOUBLE shouldn't work");
     }
 
     //Check Add STRINGS > DOUBLES
@@ -247,7 +248,7 @@ int main(int argc, char **argv)
     if(check_args_sup(&v1, &v2) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "check STRINGS > DOUBLES shouldn't work\n");
+    	log_error("check STRINGS > DOUBLES shouldn't work");
     }
 
 

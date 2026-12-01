@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define NB_ITER 3
 
@@ -83,12 +84,12 @@ int main(int argc, char **argv)
     if(compteur_compute != NB_ITER)
     {
     	ret = -1;
-    	fprintf(stderr, "All first ops should be computed : %d != %d\n", compteur_compute, NB_ITER);
+    	log_error("All first ops should be computed : %d != %d", compteur_compute, NB_ITER);
     }
     if(compteur_check != NB_ITER + 1)
     {
     	ret = -1;
-    	fprintf(stderr, "Check args should work until return -1 : %d != %d\n", compteur_check, NB_ITER+1);
+    	log_error("Check args should work until return -1 : %d != %d", compteur_check, NB_ITER+1);
     }
 
     OpContext_terminate(&c);
