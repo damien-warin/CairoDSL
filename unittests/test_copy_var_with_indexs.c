@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <String.h>
 #include <string.h>
+#include <log.h>
 
 #define D1 42.0
 #define D11 42.5
@@ -17,7 +18,7 @@
 int copy_1_index_inside_double()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -40,16 +41,16 @@ int copy_1_index_inside_double()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLE should work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLE should work");
     }
     d = OpVariable_get_doubles(&v1);
     if(double_eq(d[0], D1) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLE, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLE, bad var content");
     }
     if(double_eq(d[1], D11) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLE, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLE, bad var content");
     }
 
     String_finalize(&err);
@@ -63,7 +64,7 @@ int copy_1_index_inside_double()
 int copy_2_indexs_inside_double()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -88,20 +89,20 @@ int copy_2_indexs_inside_double()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLE should work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLE should work");
     }
     d = OpVariable_get_doubles(&v1);
     if(double_eq(d[0], D1) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content");
     }
     if(double_eq(d[1], D11) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content");
     }
     if(double_eq(d[2], D11) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLE, bad var content");
     }
 
     String_finalize(&err);
@@ -117,7 +118,7 @@ int copy_2_indexs_inside_double()
 int copy_1_index_outside_double()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -139,7 +140,7 @@ int copy_1_index_outside_double()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index outside from DOUBLE should not work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index outside from DOUBLE should not work");
     }
 
     String_finalize(&err);
@@ -154,7 +155,7 @@ int copy_1_index_outside_double()
 int copy_2_indexs_outside_double()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -177,7 +178,7 @@ int copy_2_indexs_outside_double()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index outside from DOUBLE should not work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index outside from DOUBLE should not work");
     }
 
     String_finalize(&err);
@@ -191,7 +192,7 @@ int copy_2_indexs_outside_double()
 int copy_1_index_inside_doubles()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -215,16 +216,16 @@ int copy_1_index_inside_doubles()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLES should work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLES should work");
     }
     d = OpVariable_get_doubles(&v1);
     if(double_eq(d[0], D1) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLES, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLES, bad var content");
     }
     if(double_eq(d[1], D11) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from DOUBLES, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from DOUBLES, bad var content");
     }
 
     String_finalize(&err);
@@ -238,7 +239,7 @@ int copy_1_index_inside_doubles()
 int copy_2_indexs_inside_doubles()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -264,20 +265,20 @@ int copy_2_indexs_inside_doubles()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLES should work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLES should work");
     }
     d = OpVariable_get_doubles(&v1);
     if(double_eq(d[0], D1) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content");
     }
     if(double_eq(d[1], D11) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content");
     }
     if(double_eq(d[2], D21) != 1)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from DOUBLES, bad var content");
     }
 
     String_finalize(&err);
@@ -291,7 +292,7 @@ int copy_2_indexs_inside_doubles()
 int copy_1_index_outside_doubles()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -313,7 +314,7 @@ int copy_1_index_outside_doubles()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index outside from DOUBLES should not work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index outside from DOUBLES should not work");
     }
 
     String_finalize(&err);
@@ -327,7 +328,7 @@ int copy_1_index_outside_doubles()
 int copy_2_indexs_outside_doubles()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -350,7 +351,7 @@ int copy_2_indexs_outside_doubles()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index outside from DOUBLES should not work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index outside from DOUBLES should not work");
     }
 
     String_finalize(&err);
@@ -364,7 +365,7 @@ int copy_2_indexs_outside_doubles()
 int copy_1_index_inside_string()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -387,16 +388,16 @@ int copy_1_index_inside_string()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRING should work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRING should work");
     }
     s = OpVariable_get_strings(&v1);
     if(strcmp(s[0], S1) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRING, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRING, bad var content");
     }
     if(strcmp(s[1], S11) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRING, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRING, bad var content");
     }
 
     String_finalize(&err);
@@ -410,7 +411,7 @@ int copy_1_index_inside_string()
 int copy_2_indexs_inside_string()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -435,20 +436,20 @@ int copy_2_indexs_inside_string()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRING should work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRING should work");
     }
     s = OpVariable_get_strings(&v1);
     if(strcmp(s[0], S1) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRING, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRING, bad var content");
     }
     if(strcmp(s[1], S11) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRING, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRING, bad var content");
     }
     if(strcmp(s[2], S11) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRING, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRING, bad var content");
     }
 
     String_finalize(&err);
@@ -464,7 +465,7 @@ int copy_2_indexs_inside_string()
 int copy_1_index_outside_string()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -486,7 +487,7 @@ int copy_1_index_outside_string()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index outside from STRING should not work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index outside from STRING should not work");
     }
 
     String_finalize(&err);
@@ -501,7 +502,7 @@ int copy_1_index_outside_string()
 int copy_2_indexs_outside_string()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -524,7 +525,7 @@ int copy_2_indexs_outside_string()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index outside from STRING should not work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index outside from STRING should not work");
     }
 
     String_finalize(&err);
@@ -538,7 +539,7 @@ int copy_2_indexs_outside_string()
 int copy_1_index_inside_strings()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -562,16 +563,16 @@ int copy_1_index_inside_strings()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRINGS should work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRINGS should work");
     }
     s = OpVariable_get_strings(&v1);
     if(strcmp(s[0], S1) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRINGS, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRINGS, bad var content");
     }
     if(strcmp(s[1], S11) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index inside from STRINGS, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 1 index inside from STRINGS, bad var content");
     }
 
     String_finalize(&err);
@@ -585,7 +586,7 @@ int copy_1_index_inside_strings()
 int copy_2_indexs_inside_strings()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -611,20 +612,20 @@ int copy_2_indexs_inside_strings()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == -1)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRINGS should work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRINGS should work");
     }
     s = OpVariable_get_strings(&v1);
     if(strcmp(s[0], S1) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content");
     }
     if(strcmp(s[1], S11) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content");
     }
     if(strcmp(s[2], S21) != 0)    {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content\n");
+    	log_error("VAR COPY WITH INDEXS 2 index inside from STRINGS, bad var content");
     }
 
     String_finalize(&err);
@@ -638,7 +639,7 @@ int copy_2_indexs_inside_strings()
 int copy_1_index_outside_strings()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -660,7 +661,7 @@ int copy_1_index_outside_strings()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 1, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 1 index outside from STRINGS should not work\n");
+    	log_error("VAR COPY WITH INDEXS 1 index outside from STRINGS should not work");
     }
 
     String_finalize(&err);
@@ -674,7 +675,7 @@ int copy_1_index_outside_strings()
 int copy_2_indexs_outside_strings()
 {
     int ret = 0;
-    OpVariable v1, v2, res;
+    OpVariable v1, v2;
     String err;
     OpVariable_init(&v1);
     OpVariable_init(&v2);
@@ -697,7 +698,7 @@ int copy_2_indexs_outside_strings()
     if(OpVariable_copy_with_indexs(&v1, &v2, indexs, 2, &err) == 0)
     {
     	ret = -1;
-    	fprintf(stderr, "VAR COPY WITH INDEXS 2 index outside from STRINGS should not work\n");
+    	log_error("VAR COPY WITH INDEXS 2 index outside from STRINGS should not work");
     }
 
     String_finalize(&err);

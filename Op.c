@@ -2690,8 +2690,18 @@ int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *er
 			{
 				switch(OpVariable_get_type(v1))
 				{
-				case NONE :		break;
-				case DOUBLE: 	break;
+				case NONE :		{
+									ret = -1;
+									String_empty(err_msg);
+									String_append_printf(err_msg, "Operator [] not allowed on NONE type");
+								}
+								break;
+				case DOUBLE: 	{
+									ret = -1;
+									String_empty(err_msg);
+									String_append_printf(err_msg, "Operator [] not allowed on DOUBLE type");
+								}
+								break;
 				case DOUBLES :	{
 									double *d1 = OpVariable_get_doubles(v1), dres;
 									dres = d1[pos];
@@ -2709,7 +2719,7 @@ int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *er
 								break;
 				case STRINGS :	{
 									const char * const *s = OpVariable_get_strings(v1);
-									const char *empty = "", *cres;
+									const char *cres;
 									cres = s[pos];
 									ret = OpVariable_set_string(res, cres);
 								}
@@ -2735,8 +2745,18 @@ int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *er
 		double *d2 = OpVariable_get_doubles(v2);
 		switch(OpVariable_get_type(v1))
 		{
-		case NONE :		break;
-		case DOUBLE: 	break;
+		case NONE :		{
+							ret = -1;
+							String_empty(err_msg);
+							String_append_printf(err_msg, "Operator [] not allowed on NONE type");
+						}
+						break;
+		case DOUBLE: 	{
+							ret = -1;
+							String_empty(err_msg);
+							String_append_printf(err_msg, "Operator [] not allowed on DOUBLE type");
+						}
+						break;
 		case DOUBLES :	{
 							size_t cmpt;
 							double *d1 = OpVariable_get_doubles(v1), dres;
