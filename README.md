@@ -85,7 +85,7 @@ cd build
 
 cmake ../ \
     -DCMAKE_VERBOSE_MAKEFILE=false \
-    -DBUILD_UNITTESTS=false \
+    -DBUILD_TESTS=false \
     -DUPDISTANT=true \
     -DNOSDL=false \
     -DCGIMODE=false \
