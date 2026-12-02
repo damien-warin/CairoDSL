@@ -341,7 +341,7 @@ int compute_add(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return ret;
 }
 
-int check_args_add(OpVariable *v1, OpVariable *v2)
+int check_args_add(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -472,7 +472,7 @@ int compute_del(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return ret;
 }
 
-int check_args_del(OpVariable *v1, OpVariable *v2)
+int check_args_del(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -581,7 +581,7 @@ int compute_mult(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_ms
 	return ret;
 }
 
-int check_args_mult(OpVariable *v1, OpVariable *v2)
+int check_args_mult(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -738,7 +738,7 @@ int compute_div(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return ret;
 }
 
-int check_args_div(OpVariable *v1, OpVariable *v2)
+int check_args_div(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -809,7 +809,7 @@ int compute_equ(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return ret;
 }
 
-int check_args_equ(OpVariable *v1, OpVariable *v2)
+int check_args_equ(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -845,7 +845,7 @@ int compute_notequ(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 	return 0;
 }
 
-int check_args_notequ(OpVariable *v1, OpVariable *v2)
+int check_args_notequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -894,7 +894,7 @@ int compute_inf(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 		return -1;
 }
 
-int check_args_inf(OpVariable *v1, OpVariable *v2)
+int check_args_inf(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -943,7 +943,7 @@ int compute_infequ(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 		return -1;
 }
 
-int check_args_infequ(OpVariable *v1, OpVariable *v2)
+int check_args_infequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -992,7 +992,7 @@ int compute_sup(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 		return -1;
 }
 
-int check_args_sup(OpVariable *v1, OpVariable *v2)
+int check_args_sup(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -1041,7 +1041,7 @@ int compute_supequ(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 		return -1;
 }
 
-int check_args_supequ(OpVariable *v1, OpVariable *v2)
+int check_args_supequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -1086,7 +1086,7 @@ int compute_power(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_m
 		return -1;
 }
 
-int check_args_power(OpVariable *v1, OpVariable *v2)
+int check_args_power(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -1134,7 +1134,7 @@ int compute_modulo(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 		return -1;
 }
 
-int check_args_modulo(OpVariable *v1, OpVariable *v2)
+int check_args_modulo(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -1189,7 +1189,7 @@ int compute_radians(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_radians(OpVariable *v)
+int check_args_radians(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1241,7 +1241,7 @@ int compute_degrees(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_degrees(OpVariable *v)
+int check_args_degrees(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1293,7 +1293,7 @@ int compute_neg(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_neg(OpVariable *v)
+int check_args_neg(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1345,7 +1345,7 @@ int compute_floor(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_floor(OpVariable *v)
+int check_args_floor(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1397,7 +1397,7 @@ int compute_ceil(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_ceil(OpVariable *v)
+int check_args_ceil(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1449,7 +1449,7 @@ int compute_cos(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_cos(OpVariable *v)
+int check_args_cos(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1501,7 +1501,7 @@ int compute_acos(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_acos(OpVariable *v)
+int check_args_acos(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1553,7 +1553,7 @@ int compute_sin(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_sin(OpVariable *v)
+int check_args_sin(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1605,7 +1605,7 @@ int compute_asin(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_asin(OpVariable *v)
+int check_args_asin(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1657,7 +1657,7 @@ int compute_tan(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_tan(OpVariable *v)
+int check_args_tan(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1709,7 +1709,7 @@ int compute_atan(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_atan(OpVariable *v)
+int check_args_atan(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -1761,7 +1761,7 @@ int compute_sqrt(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_sqrt(OpVariable *v)
+int check_args_sqrt(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);

@@ -73,7 +73,7 @@ int compute_getgmttime(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_GetGMTTime(OpVariable *v)
+int check_args_GetGMTTime(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -153,7 +153,7 @@ int compute_getlocaltime(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_GetLocalTime(OpVariable *v)
+int check_args_GetLocalTime(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);

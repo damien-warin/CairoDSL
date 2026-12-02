@@ -1532,7 +1532,7 @@ int compute_getenv(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_GetEnv(OpVariable *v)
+int check_args_GetEnv(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -2628,12 +2628,13 @@ int Op2_execute(Op2 *self, OpContext *ctx)
 	}
 	if(ret == 0)
 	{
+		String err_msg;
+		String_init(&err_msg);
 		if(((OpIsaTwoOp*)((Op*)self)->isa)->check_args != NULL)
-			ret = ((OpIsaTwoOp*)((Op*)self)->isa)->check_args(&v1, &v2);
+			ret = ((OpIsaTwoOp*)((Op*)self)->isa)->check_args(&v1, &v2, &err_msg);
 		if(ret == 0)
 		{
-			String err_msg;
-			String_init(&err_msg);
+			String_empty(&err_msg);
 			ret = ((OpIsaTwoOp*)((Op*)self)->isa)->compute(&res, &v1, &v2, &err_msg);
 			if(ret == 0)
 			{
@@ -2659,16 +2660,18 @@ int Op2_execute(Op2 *self, OpContext *ctx)
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 			}
-			String_finalize(&err_msg);
 		}
 		else
 		{
 			String m;
 			String_init(&m);
 			String_append_printf(&m, "Error '%s' operandes types", ((Op*)self)->isa->name);
+			if(String_get_length(&err_msg) > 0)
+				String_append_printf(&m, " : '%s'", String_get_char_string(&err_msg));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 		}
+		String_finalize(&err_msg);
 	}
 
 	OpVariable_terminate(&v1);
@@ -2835,7 +2838,7 @@ int compute_crochets(OpVariable *res, OpVariable *v1, OpVariable *v2, String *er
 	return ret;
 }
 
-int check_args_crochets(OpVariable *v1, OpVariable *v2)
+int check_args_crochets(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -2853,7 +2856,11 @@ int check_args_crochets(OpVariable *v1, OpVariable *v2)
 					break;
 	}
 	if(t2 != DOUBLE && t2 != DOUBLES)
+	{
+		String_empty(err_msg);
+		String_append_char_string(err_msg, "Operator [] not not support other type than DOUBLE or DOUBLES in []");
 		return -1;
+	}
 	return ret;
 }
 
@@ -2937,7 +2944,7 @@ int compute_concat(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 	return ret;
 }
 
-int check_args_concat(OpVariable *v1, OpVariable *v2)
+int check_args_concat(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
@@ -2995,7 +3002,7 @@ int compute_and(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return 0;
 }
 
-int check_args_and(OpVariable *v1, OpVariable *v2)
+int check_args_and(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 == t2)
@@ -3039,7 +3046,7 @@ int compute_or(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg)
 	return 0;
 }
 
-int check_args_or(OpVariable *v1, OpVariable *v2)
+int check_args_or(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 == t2)
@@ -3083,7 +3090,7 @@ int compute_xor(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_msg
 	return 0;
 }
 
-int check_args_xor(OpVariable *v1, OpVariable *v2)
+int check_args_xor(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 == t2)
@@ -3179,12 +3186,13 @@ int Op1_execute(Op1 *self, OpContext *ctx)
 	}
 	if(ret == 0)
 	{
+		String err_msg;
+		String_init(&err_msg);
 		if(((OpIsaOneOp*)((Op*)self)->isa)->check_arg != NULL)
-			ret = ((OpIsaOneOp*)((Op*)self)->isa)->check_arg(&v);
+			ret = ((OpIsaOneOp*)((Op*)self)->isa)->check_arg(&v, &err_msg);
 		if(ret == 0)
 		{
-			String err_msg;
-			String_init(&err_msg);
+			String_empty(&err_msg);
 			ret = ((OpIsaOneOp*)((Op*)self)->isa)->compute(&res, &v, &err_msg);
 			if(ret == 0)
 			{
@@ -3208,16 +3216,18 @@ int Op1_execute(Op1 *self, OpContext *ctx)
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 			}
-			String_finalize(&err_msg);
 		}
 		else
 		{
 			String m;
 			String_init(&m);
 			String_append_printf(&m, "Error '%s' operande type", ((Op*)self)->isa->name);
+			if(String_get_length(&err_msg) > 0)
+				String_append_printf(&m, " : '%s'", String_get_char_string(&err_msg));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 		}
+		String_finalize(&err_msg);
 	}
 
 	OpVariable_terminate(&v);
@@ -3250,7 +3260,7 @@ int compute_not(OpVariable *res, OpVariable *v, String *err_msg)
 	return 0;
 }
 
-int check_args_not(OpVariable *v)
+int check_args_not(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
@@ -3339,7 +3349,7 @@ int compute_get_first(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_get_first(OpVariable *v)
+int check_args_get_first(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3438,7 +3448,7 @@ int compute_get_last(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_get_last(OpVariable *v)
+int check_args_get_last(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3494,7 +3504,7 @@ int compute_get_len(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_get_len(OpVariable *v)
+int check_args_get_len(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3557,7 +3567,7 @@ int compute_get_size(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_get_size(OpVariable *v)
+int check_args_get_size(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3625,7 +3635,7 @@ int compute_StrToDouble(OpVariable *res, OpVariable *v, String *err_msg)
 	return ret;
 }
 
-int check_args_StrToDouble(OpVariable *v)
+int check_args_StrToDouble(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3709,7 +3719,7 @@ int compute_DoubleToStr(OpVariable *res, OpVariable *v, int decimals, String *er
 	return ret;
 }
 
-int check_args_DoubleToStr(OpVariable *v)
+int check_args_DoubleToStr(OpVariable *v, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
@@ -3769,8 +3779,10 @@ int OpDoubleToStr_execute(OpDoubleToStr *self, OpContext *ctx)
 	ret = Op_execute(self->d, ctx);
 	if(ret == 0)
 	{
+		String err_msg;
+		String_init(&err_msg);
 		OpVariable *cur = OpContext_get_current_value(ctx);
-		if(check_args_DoubleToStr(cur) == 0)
+		if(check_args_DoubleToStr(cur, &err_msg) == 0)
 		{
 			double decimals = -1;
 			OpVariable_copy(&v, cur);
@@ -3779,9 +3791,8 @@ int OpDoubleToStr_execute(OpDoubleToStr *self, OpContext *ctx)
 			if(ret == 0)
 			{
 				OpVariable res;
-				String err_msg;
-				String_init(&err_msg);
 				OpVariable_init(&res);
+				String_empty(&err_msg);
 				ret = compute_DoubleToStr(&res, &v, decimals, &err_msg);
 				if(ret == 0)
 				{
@@ -3792,14 +3803,20 @@ int OpDoubleToStr_execute(OpDoubleToStr *self, OpContext *ctx)
 					OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&err_msg));
 				}
 				OpVariable_terminate(&res);
-				String_finalize(&err_msg);
 			}
 		}
 		else
 		{
 			ret = -1;
-			OpContext_set_running_state(ctx, (Op*)self, Error, "Bad first operande type");
+			String m;
+			String_init(&m);
+			String_append_char_string(&m, "Bad first operande type");
+			if(String_get_length(&err_msg) > 0)
+				String_append_printf(&m, " : '%s'", String_get_char_string(&err_msg));
+			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
+			String_finalize(&m);
 		}
+		String_finalize(&err_msg);
 	}
 	OpVariable_terminate(&v);
 	return ret;

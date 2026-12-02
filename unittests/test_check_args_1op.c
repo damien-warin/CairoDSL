@@ -16,7 +16,7 @@ int compute_1op(OpVariable *res, OpVariable *v, String *err)
 	return 0;
 }
 
-int check_args(OpVariable *v)
+int check_args(OpVariable *v, String *err)
 {
 	compteur_check++;
 	return -1;

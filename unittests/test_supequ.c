@@ -26,7 +26,7 @@ int main(int argc, char **argv)
     //Check Add DOUBLE > DOUBLE
     OpVariable_set_double(&v1, D1);
     OpVariable_set_double(&v2, D2);
-    if(check_args_supequ(&v1, &v2) == -1)
+    if(check_args_supequ(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLE >= (>) DOUBLE should work");
@@ -50,7 +50,7 @@ int main(int argc, char **argv)
     OpVariable_set_double(&v1, D1);
     OpVariable_set_double(&v2, D1);
     OpVariable_set_type(&res, NONE);
-    if(check_args_supequ(&v1, &v2) == -1)
+    if(check_args_supequ(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLE >= (=) DOUBLE should work");
@@ -88,7 +88,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_type(&v1, DOUBLE);
     OpVariable_set_type(&v2, DOUBLES);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLE >= DOUBLES shouldn't work");
@@ -103,7 +103,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_type(&v1, DOUBLES);
     OpVariable_set_type(&v2, DOUBLE);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES >= DOUBLE should work");
@@ -117,7 +117,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_type(&v1, DOUBLES);
     OpVariable_set_type(&v2, DOUBLES);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES >= DOUBLES shouldn't work");
@@ -133,7 +133,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_type(&v1, STRING);
     OpVariable_set_type(&v2, STRING);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING >= STRING identicals shouldn't work");
@@ -146,7 +146,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRING);
     OpVariable_set_type(&v2, STRINGS);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING >= STRINGS shouldn't work");
@@ -159,7 +159,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRINGS);
     OpVariable_set_type(&v2, STRING);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS >= STRING shouldn't work");
@@ -173,7 +173,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_type(&v1, STRINGS);
     OpVariable_set_type(&v2, STRINGS);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS >= STRINGS identicals shouldn't work");
@@ -185,7 +185,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, DOUBLE);
     OpVariable_set_type(&v2, STRING);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLE >= STRING shouldn't work");
@@ -197,7 +197,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, DOUBLE);
     OpVariable_set_type(&v2, STRINGS);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLE >= STRINGS shouldn't work");
@@ -210,7 +210,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, DOUBLES);
     OpVariable_set_type(&v2, STRING);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES >= STRING shouldn't work");
@@ -222,7 +222,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, DOUBLES);
     OpVariable_set_type(&v2, STRINGS);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES >= STRINGS shouldn't work");
@@ -234,7 +234,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRING);
     OpVariable_set_type(&v2, DOUBLE);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING >= DOUBLE shouldn't work");
@@ -246,7 +246,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRING);
     OpVariable_set_type(&v2, DOUBLES);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING >= DOUBLES shouldn't work");
@@ -258,7 +258,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRINGS);
     OpVariable_set_type(&v2, DOUBLE);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS >= DOUBLE shouldn't work");
@@ -270,7 +270,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_type(&v1, STRINGS);
     OpVariable_set_type(&v2, DOUBLES);
-    if(check_args_supequ(&v1, &v2) == 0)
+    if(check_args_supequ(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS >= DOUBLES shouldn't work");

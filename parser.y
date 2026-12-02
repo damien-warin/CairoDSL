@@ -250,7 +250,7 @@ block:
 			OpBloc *op = (OpBloc*)OpBloc_new();
           $$ = (Op*)op;	
           OpBloc_append_Op(op, $2);	
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 		}
 		| statement
 		{
@@ -265,9 +265,9 @@ funcblock:
 		'{' statements RETURN expression ';' '}'
 		{
 			OpBloc *op = (OpBloc*)OpBloc_new();
-          $$ = (Op*)op;	
-          OpBloc_append_Op(op, $2);	
-          
+			$$ = (Op*)op;	
+			OpBloc_append_Op(op, $2);	
+			Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
   			Op *r = OpReturn_new();
 			OpReturn_set_ret((OpReturn*)r, $4);
 			OpReturn_set_parent((OpReturn*)r, OpParser_get_parent_context(p));
@@ -298,7 +298,7 @@ statement:
       		$$ = (Op*)op;
       		OpSetVariable_set_variable_number(op, var_num);
       		OpSetVariable_set_value(op, (Op*)$3);
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       		free($1);
       }
       | IDENTIFIER '[' expression ']' '=' expression ';'
@@ -309,7 +309,7 @@ statement:
       		OpSetVariable_set_variable_number(op, var_num);
       		OpSetVariable_set_value(op, (Op*)$6);
       		OpSetVariable_set_indexs(op, (Op*)$3);
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       		free($1);
       }
       | IDENTIFIER '(' call_args ')' ';'
@@ -344,6 +344,7 @@ statement:
       		{
 	      		OpLaunchModule *op = (OpLaunchModule*)OpLaunchModule_new();
 	      		$$ = (Op*)op;
+	      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	      		OpModule *m = OpProgram_get_module(OpParser_get_program(p), module_num);
 	      		OpLaunchModule_set_module(op, m);
 	      		if(OpLaunchModule_set_call_arguments(op, $3) == 0)
@@ -410,6 +411,7 @@ statement:
       		{
 	      		OpLaunchModule *op = (OpLaunchModule*)OpLaunchModule_new();
 	      		$$ = (Op*)op;
+	      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	      		OpModule *m = OpProgram_get_module(OpParser_get_program(p), module_num);
 	      		OpLaunchModule_set_module(op, m);
 	      		if(OpLaunchModule_set_call_arguments(op, NULL) == 0)
@@ -443,7 +445,7 @@ statement:
   			log_trace("CALL MODULE WITHOUT BLOCK\n");
       		
       }
-      	| CHILDS '(' ')' ';'
+	| CHILDS '(' ')' ';'
       {
 		OpLaunchModuleChilds *op = (OpLaunchModuleChilds *)OpLaunchModuleChilds_new();
       	$$ = (Op*)op;
@@ -455,7 +457,7 @@ statement:
     	}
     	OpModule *current = OpParser_get_current_module(p);
       	OpLaunchModuleChilds_set_module(op, current);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       
       | IDENTIFIER '(' call_args ')' block
@@ -489,6 +491,7 @@ statement:
       		{
 	      		OpLaunchModule *op = (OpLaunchModule*)OpLaunchModule_new();
 	      		$$ = (Op*)op;
+	      		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
 	      		OpModule *m = OpProgram_get_module(OpParser_get_program(p), module_num);
 	      		OpLaunchModule_set_module(op, m);
 	      		if(OpLaunchModule_set_call_arguments(op, $3) == 0)
@@ -557,6 +560,7 @@ statement:
       		{
 	      		OpLaunchModule *op = (OpLaunchModule*)OpLaunchModule_new();
 	      		$$ = (Op*)op;
+      			Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	      		OpModule *m = OpProgram_get_module(OpParser_get_program(p), module_num);
 	      		OpLaunchModule_set_module(op, m);
 	      		if(OpLaunchModule_set_call_arguments(op, NULL) == 0)
@@ -792,6 +796,7 @@ statement:
 			$$ = OpReturn_new();
 			OpReturn_set_ret((OpReturn*)$$, $2);
 			OpReturn_set_parent((OpReturn*)$$, OpParser_get_parent_context(p));
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @2.last_line, @2.last_column);
       }
       | IMPORT '(' expression ')' ';'
       {
@@ -802,8 +807,8 @@ statement:
 			OpParseImport_set_name((OpParseImport*)op, $3);
 			OpParseImport_set_prefix((OpParseImport*)op, OpParser_get_filename_prefix(p));
 			OpParseImport_set_program((OpParseImport*)op, OpParser_get_program(p));
-      		Op_set_source_pos(op, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
+      		Op_set_source_pos(op, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       | DRAWIMPORT '(' expression ')' ';'
       {
@@ -811,7 +816,7 @@ statement:
 			$$ = draw;
 			OpDrawImport_set_program((OpDrawImport*)draw, OpParser_get_program(p));
 	      	OpDrawImport_set_number((OpDrawImport*)draw, $3);
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
       | UNSET '(' IDENTIFIER ')' ';'
@@ -826,7 +831,7 @@ statement:
       		OpVariable_terminate(&empty);
       		OpSetVariable_set_variable_number(op, var_num);
       		OpSetVariable_set_value(op, (Op*)g);
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       		free($3);
       }
       	| SETOUTPUTSIZE '(' expression ',' expression ')' ';'
@@ -836,63 +841,63 @@ statement:
 		OpSetOutputSize_set_width(op, $3);
 		OpSetOutputSize_set_height(op, $5);
       	Op_set_for_prerunning($$);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
 	  }
       	| SETPNGOUTPUT '(' ')' ';'
       {
 		Op *op = (Op *)OpSetOutputPNG_new();
       	$$ = (Op*)op;
       	Op_set_for_prerunning($$);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| SETSVGOUTPUT '(' ')' ';'
       {
 		Op *op = (Op *)OpSetOutputSVG_new();
       	$$ = (Op*)op;
       	Op_set_for_prerunning($$);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| SETAUTOFILL '(' ')' ';'
       {
 		Op *op = (Op *)OpSetAutoFill_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| SETAUTOSTROKE '(' ')' ';'
       {
 		Op *op = (Op *)OpSetAutoStroke_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| SETAUTOFILLSTROKE '(' ')' ';'
       {
 		Op *op = (Op *)OpSetAutoFillStroke_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| SETAUTOSTROKEFILL '(' ')' ';'
       {
 		Op *op = (Op *)OpSetAutoStrokeFill_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| NEWPATH '(' ')' ';'
       {
 		Op *op = (Op *)OpNewPath_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| NEWSUBPATH '(' ')' ';'
       {
 		Op *op = (Op *)OpNewSubPath_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| CLOSEPATH '(' ')' ';'
       {
 		Op *op = (Op *)OpClosePath_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
     | IF '(' expression ')' block %prec IFX
     {
@@ -900,7 +905,7 @@ statement:
     	$$ = (Op*)op;
     	OpIf_set_condition(op, $3);
     	OpIf_set_true_branch(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
     }
       
     | IF '(' expression ')' block ELSE block
@@ -910,7 +915,7 @@ statement:
     	OpIf_set_condition(op, $3);
     	OpIf_set_true_branch(op, $5);
     	OpIf_set_false_branch(op, $7);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @7.last_line, @7.last_column);
     }
     | FORLOOP '(' IDENTIFIER '=' '[' expression ':' expression ':' expression ']' ')'
     {
@@ -925,7 +930,7 @@ statement:
     	OpForLoop_set_step(op, $10);
     	OpForLoop_set_loop(op, $14);
     	OpForLoop_set_variable_number(op, var_num);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       	OpParser_unset_inside_loop(p);
   		free($3);
     }
@@ -941,7 +946,7 @@ statement:
     	OpForLoop_set_condition(op, $8);
     	OpForLoop_set_loop(op, $12);
     	OpForLoop_set_variable_number(op, var_num);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @12.last_line, @12.last_column);
       	OpParser_unset_inside_loop(p);
   		free($3);
     }
@@ -957,7 +962,7 @@ statement:
     	OpForEach_set_value(op, $6);
     	OpForEach_set_loop(op, $8);
     	OpForEach_set_variable_number(op, var_num);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @8.last_line, @8.last_column);
       	OpParser_unset_inside_loop(p);
   		free($4);
     }
@@ -971,11 +976,11 @@ statement:
     	$$ = (Op*)op;
     	OpWhile_set_condition(op, $4);
     	OpWhile_set_bloc(op, $6);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       	OpParser_unset_inside_loop(p);
     }
       
-      | BREAK ';'
+    | BREAK ';'
       {
     	int m = OpParser_get_inside_loop(p);
       	if(m == 0)
@@ -987,7 +992,7 @@ statement:
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
       }
       
-      | CONTINUE ';'
+	| CONTINUE ';'
       {
       	int m = OpParser_get_inside_loop(p);
       	if(m == 0)
@@ -998,7 +1003,7 @@ statement:
       	$$ = OpContinue_new();
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
       }
-      	| RANDINIT '(' expression ')' ';'
+  	| RANDINIT '(' expression ')' ';'
       {
 		OpInitRandom *op = (OpInitRandom *)OpInitRandom_new();
       	$$ = (Op*)op;
@@ -1006,12 +1011,12 @@ statement:
       	Op_set_for_prerunning($$);
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
 	  }
-      	| RANDINIT '(' ')' ';'
+  	| RANDINIT '(' ')' ';'
       {
 		OpInitRandom *op = (OpInitRandom *)OpInitRandom_new();
       	$$ = (Op*)op;
       	Op_set_for_prerunning($$);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
 
     | RECTANGLE '(' expression ','
@@ -1025,7 +1030,7 @@ statement:
       	OpRectangle_set_y(op, $5);
       	OpRectangle_set_w(op, $7);
       	OpRectangle_set_h(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
 
     | RECTANGLE '(' expression ')' ';'
@@ -1033,7 +1038,7 @@ statement:
       	OpRectangle *op = (OpRectangle*)OpRectangle_new();
       	$$ = (Op*)op;
       	OpRectangle_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
     | POLYGON '(' expression ')' ';'
@@ -1042,7 +1047,7 @@ statement:
       	$$ = (Op*)op;
       	OpPolyline_set_params(op, $3);
       	OpPolyline_set_polygon(op);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
     | POLYLINE '(' expression ')' ';'
@@ -1050,7 +1055,7 @@ statement:
       	OpPolyline *op = (OpPolyline*)OpPolyline_new();
       	$$ = (Op*)op;
       	OpPolyline_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
     | ARC '(' expression ','
@@ -1066,7 +1071,7 @@ statement:
       	OpCircle_set_r(op, $7);
       	OpCircle_set_a1(op, $9);
       	OpCircle_set_a2(op, $11);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @12.last_line, @12.last_column);
       }
 
     | ARC '(' expression  ')' ';'
@@ -1074,7 +1079,7 @@ statement:
       	OpCircle *op = (OpCircle*)OpCircle_new();
       	$$ = (Op*)op;
 		OpCircle_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     | ARCNEG '(' expression ','
                  expression ','
@@ -1090,7 +1095,7 @@ statement:
       	OpCircle_set_r(op, $7);
       	OpCircle_set_a1(op, $9);
       	OpCircle_set_a2(op, $11);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @12.last_line, @12.last_column);
       }
     | ARCNEG '(' expression ')' ';'
       {
@@ -1098,7 +1103,7 @@ statement:
       	$$ = (Op*)op;
       	OpCircle_set_negative(op);
 		OpCircle_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
     | CURVE '(' expression ','
@@ -1116,7 +1121,7 @@ statement:
       	OpCurve_set_m2y(op, $9);
       	OpCurve_set_x(op, $11);
       	OpCurve_set_y(op, $13);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       }
       
     | CURVE '(' expression ')' ';'
@@ -1124,7 +1129,7 @@ statement:
       	OpCurve *op = (OpCurve*)OpCurve_new();
       	$$ = (Op*)op;
 		OpCurve_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
     | ADDSTOP '(' expression ','
@@ -1142,7 +1147,7 @@ statement:
       	OpAddStopColor_set_green(op, $9);
       	OpAddStopColor_set_blue(op, $11);
       	OpAddStopColor_set_alpha(op, $13);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       }
       
       
@@ -1174,7 +1179,7 @@ statement:
       	OpAddStopColor_set_green(op, $7);
       	OpAddStopColor_set_blue(op, $9);
       	OpAddStopColor_set_alpha(op, $11);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @11.last_line, @11.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @12.last_line, @12.last_column);
       }
       
     | ADDSTOP '(' expression ')' ';'
@@ -1190,7 +1195,7 @@ statement:
       	}
       	$$ = (Op*)op;
 		OpAddStopColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
     | MASK '(' expression ')' ';'
@@ -1198,7 +1203,7 @@ statement:
       	OpUseMask *op = (OpUseMask*)OpUseMask_new();
       	$$ = (Op*)op;
 		OpUseMask_set_number(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | COLOR '(' expression ','
@@ -1212,7 +1217,7 @@ statement:
       	OpColor_set_green(op, $5);
       	OpColor_set_blue(op, $7);
       	OpColor_set_alpha(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
       | COLOR '(' expression ')' ';'
@@ -1220,7 +1225,7 @@ statement:
       	OpColor *op = (OpColor*)OpColor_new();
       	$$ = (Op*)op;
 		OpColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
     	| COLOR '(' expression ','
@@ -1238,8 +1243,8 @@ statement:
         OpBloc_append_Op(op, (Op*)opc);
         OpBloc_append_Op(op, $11);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos($$, @11.first_line, @11.first_column, @11.last_line, @11.last_column);
-  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @11.last_line, @11.last_column);
+  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
     	| COLOR '(' expression ')' block
@@ -1251,8 +1256,8 @@ statement:
         OpBloc_append_Op(op, (Op*)opc);
         OpBloc_append_Op(op, $5);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
-  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | SETBGCOLOR '(' expression ','
@@ -1266,7 +1271,7 @@ statement:
       	OpColor_set_green(op, $5);
       	OpColor_set_blue(op, $7);
       	OpColor_set_alpha(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
       | SETBGCOLOR '(' expression ')' ';'
@@ -1274,7 +1279,7 @@ statement:
       	OpColor *op = (OpColor*)OpSetBGColor_new();
       	$$ = (Op*)op;
 		OpColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | SETAUTOSTROKECOLOR '(' expression ','
@@ -1288,7 +1293,7 @@ statement:
       	OpColor_set_green(op, $5);
       	OpColor_set_blue(op, $7);
       	OpColor_set_alpha(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
       | SETAUTOSTROKECOLOR '(' expression ')' ';'
@@ -1296,7 +1301,7 @@ statement:
       	OpColor *op = (OpColor*)OpSetDefaultStrokeColor_new();
       	$$ = (Op*)op;
 		OpColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | SETAUTOFILLCOLOR '(' expression ','
@@ -1310,7 +1315,7 @@ statement:
       	OpColor_set_green(op, $5);
       	OpColor_set_blue(op, $7);
       	OpColor_set_alpha(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
       | SETAUTOFILLCOLOR '(' expression ')' ';'
@@ -1318,7 +1323,7 @@ statement:
       	OpColor *op = (OpColor*)OpSetDefaultFillColor_new();
       	$$ = (Op*)op;
 		OpColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | SETTEXTCOLOR '(' expression ','
@@ -1332,7 +1337,7 @@ statement:
       	OpColor_set_green(op, $5);
       	OpColor_set_blue(op, $7);
       	OpColor_set_alpha(op, $9);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       
       | SETTEXTCOLOR '(' expression ')' ';'
@@ -1340,14 +1345,14 @@ statement:
       	OpColor *op = (OpColor*)OpSetTextColor_new();
       	$$ = (Op*)op;
 		OpColor_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| SETLINEWIDTH '(' expression ')' ';'
       {
       	OpSetLineWidth *op = (OpSetLineWidth*)OpSetLineWidth_new();
       	$$ = (Op*)op;
 		OpSetLineWidth_set_width(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SETLINEWIDTH '(' expression ')' block
       {
@@ -1358,15 +1363,15 @@ statement:
         OpBloc_append_Op(op, (Op*)opl);
         OpBloc_append_Op(op, $5);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)opl, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opl, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
 		| SETLINECAP '(' expression ')' ';'
       {
       	OpSetLineCap *op = (OpSetLineCap*)OpSetLineCap_new();
       	$$ = (Op*)op;
 		OpSetLineCap_set_cap(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SETLINECAP '(' expression ')' block
       {
@@ -1377,15 +1382,15 @@ statement:
         OpBloc_append_Op(op, (Op*)opc);
         OpBloc_append_Op(op, $5);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opc, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
 		| SETLINEJOIN '(' expression ')' ';'
       {
       	OpSetLineJoin *op = (OpSetLineJoin*)OpSetLineJoin_new();
       	$$ = (Op*)op;
 		OpSetLineJoin_set_join(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SETLINEJOIN '(' expression ')' block
       {
@@ -1396,15 +1401,15 @@ statement:
         OpBloc_append_Op(op, (Op*)opj);
         OpBloc_append_Op(op, $5);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)opj, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opj, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
 		| SETDASH '(' expression ')' ';'
       {
       	OpSetDashArray *op = (OpSetDashArray*)OpSetDashArray_new();
       	$$ = (Op*)op;
 		OpSetDashArray_set_dashes(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| SETDASH '(' expression ',' expression ')' ';'
       {
@@ -1412,7 +1417,7 @@ statement:
       	$$ = (Op*)op;
 		OpSetDashArray_set_dashes(op, $3);
 		OpSetDashArray_set_offset(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
 		| SETDASH '(' expression ')' block
       {
@@ -1423,8 +1428,8 @@ statement:
         OpBloc_append_Op(op, $5);
 		OpSetDashArray_set_dashes(d, $3);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)d, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)d, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
 		| SETDASH '(' expression ',' expression ')' block
       {
@@ -1435,15 +1440,15 @@ statement:
         OpBloc_append_Op(op, $7);
 		OpSetDashArray_set_dashes(d, $3);
 		OpSetDashArray_set_offset(d, $5);
-  		Op_set_source_pos((Op*)d, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)d, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @7.last_line, @7.last_column);
       }
       	| ROTATE '(' expression ')' ';'
       {
       	OpRotate *op = (OpRotate*)OpRotate_new();
       	$$ = (Op*)op;
 		OpRotate_set_angle(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| ROTATE '(' expression ')' block
       {
@@ -1453,8 +1458,8 @@ statement:
 		OpRotate_set_angle(opr, $3);
         OpBloc_append_Op(op, (Op*)opr);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| TRANSLATE '(' expression ','
       				   expression ')' ';'
@@ -1463,7 +1468,7 @@ statement:
       	$$ = (Op*)op;
 		OpTranslate_set_x(op, $3);
 		OpTranslate_set_y(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
     	| TRANSLATE '(' expression ','
       				    expression ')' block
@@ -1475,15 +1480,15 @@ statement:
 		OpTranslate_set_y(opt, $5);
         OpBloc_append_Op(op, (Op*)opt);
         OpBloc_append_Op(op, $7);
-  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @7.first_line, @7.first_column, @7.last_line, @7.last_column);
+  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @7.last_line, @7.last_column);
       }
       	| TRANSLATE '(' expression ')' ';'
       {
       	OpTranslate *op = (OpTranslate*)OpTranslate_new();
       	$$ = (Op*)op;
 		OpTranslate_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| TRANSLATE '(' expression ')' block
       {
@@ -1493,8 +1498,8 @@ statement:
 		OpTranslate_set_params(opt, $3);
         OpBloc_append_Op(op, (Op*)opt);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| SCALE '(' expression ','
       				   expression ')' ';'
@@ -1503,7 +1508,7 @@ statement:
       	$$ = (Op*)op;
 		OpScale_set_x(op, $3);
 		OpScale_set_y(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
     	| SCALE '(' expression ','
       				    expression ')' block
@@ -1515,15 +1520,15 @@ statement:
 		OpScale_set_y(opt, $5);
         OpBloc_append_Op(op, (Op*)opt);
         OpBloc_append_Op(op, $7);
-  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @7.first_line, @7.first_column, @7.last_line, @7.last_column);
+  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @7.last_line, @7.last_column);
       }
       	| SCALE '(' expression ')' ';'
       {
       	OpScale *op = (OpScale*)OpScale_new();
       	$$ = (Op*)op;
 		OpScale_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SCALE '(' expression ')' block
       {
@@ -1533,15 +1538,15 @@ statement:
 		OpScale_set_params(opt, $3);
         OpBloc_append_Op(op, (Op*)opt);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opt, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| SKEWX '(' expression ')' ';'
       {
       	OpSkewX *op = (OpSkewX*)OpSkewX_new();
       	$$ = (Op*)op;
 		OpSkewX_set_angle(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SKEWX '(' expression ')' block
       {
@@ -1551,15 +1556,15 @@ statement:
 		OpSkewX_set_angle(opr, $3);
         OpBloc_append_Op(op, (Op*)opr);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| SKEWY '(' expression ')' ';'
       {
       	OpSkewY *op = (OpSkewY*)OpSkewY_new();
       	$$ = (Op*)op;
 		OpSkewY_set_angle(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
     	| SKEWY '(' expression ')' block
       {
@@ -1569,8 +1574,8 @@ statement:
 		OpSkewY_set_angle(opr, $3);
         OpBloc_append_Op(op, (Op*)opr);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @5.first_line, @5.first_column, @5.last_line, @5.last_column);
+  		Op_set_source_pos((Op*)opr, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| APPLYMATRIX '(' expression ',' expression ',' expression ',' expression ',' expression ',' expression ')' ';'
       {
@@ -1582,7 +1587,7 @@ statement:
 		OpMatrix_set_m4(op, $9);
 		OpMatrix_set_m5(op, $11);
 		OpMatrix_set_m6(op, $13);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       }
       	| APPLYMATRIX '(' expression ',' expression ',' expression ',' expression ',' expression ',' expression ')' block
       {
@@ -1597,14 +1602,15 @@ statement:
 		OpMatrix_set_m6(opm, $13);
         OpBloc_append_Op(op, (Op*)opm);
         OpBloc_append_Op(op, $15);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @15.last_line, @15.last_column);
+  		Op_set_source_pos((Op*)opm, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       }
       	| APPLYMATRIX '(' expression ')' ';'
       {
       	OpMatrix *op = (OpMatrix*)OpMatrix_new();
       	$$ = (Op*)op;
 		OpMatrix_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       	| APPLYMATRIX '(' expression ')' block
       {
@@ -1614,7 +1620,8 @@ statement:
 		OpMatrix_set_params(opm, $3);
         OpBloc_append_Op(op, (Op*)opm);
         OpBloc_append_Op(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)opm, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
       }
       	| MOVETO '(' expression ','
       				   expression ')' ';'
@@ -1623,14 +1630,14 @@ statement:
       	$$ = (Op*)op;
 		OpMoveTo_set_x(op, $3);
 		OpMoveTo_set_y(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
 	  }
       	| MOVETO '(' expression ')' ';'
       {
       	OpMoveTo *op = (OpMoveTo*)OpMoveTo_new();
       	$$ = (Op*)op;
 		OpMoveTo_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| LINETO '(' expression ','
       				   expression ')' ';'
@@ -1639,21 +1646,21 @@ statement:
       	$$ = (Op*)op;
 		OpDrawLineTo_set_x(op, $3);
 		OpDrawLineTo_set_y(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
 	  }
       	| LINETO '(' expression ')' ';'
       {
       	OpDrawLineTo *op = (OpDrawLineTo*)OpDrawLineTo_new();
       	$$ = (Op*)op;
 		OpDrawLineTo_set_params(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| FONTSIZE '(' expression ')' ';'
       {
       	OpSetFontSize *op = (OpSetFontSize*)OpSetFontSize_new();
       	$$ = (Op*)op;
 		OpSetFontSize_set_size(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| FONTSIZE '(' expression ')' block
       {
@@ -1664,8 +1671,8 @@ statement:
         OpBloc_append_Op(op, (Op*)fs);
         OpBloc_append_Op(op, $5);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)fs, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)fs, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @5.last_line, @5.last_column);
 	  }
       	| FONT '(' expression ',' expression ',' expression ')' ';'
       {
@@ -1674,7 +1681,7 @@ statement:
 		OpFontSelector_set_font_name(op, $3);
 		OpFontSelector_set_font_slant(op, $5);
 		OpFontSelector_set_font_weight(op, $7);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @8.last_line, @8.last_column);
 	  }
       	| FONT '(' expression ',' expression ',' expression ')' block
       {
@@ -1685,8 +1692,8 @@ statement:
 		OpFontSelector_set_font_slant(fs, $5);
 		OpFontSelector_set_font_weight(fs, $7);
         OpCanvaBloc_set_auto_draw((OpCanvaBloc*)op);
-  		Op_set_source_pos((Op*)fs, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)fs, @1.first_line, @1.first_column, @8.last_line, @8.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @9.last_line, @9.last_column);
         OpBloc_append_Op(op, (Op*)fs);
         OpBloc_append_Op(op, $9);
 	  }
@@ -1695,7 +1702,7 @@ statement:
 		OpDrawText *op = (OpDrawText*)OpDrawText_new();
       	$$ = (Op*)op;
 		OpDrawText_set_text(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| TEXTPATH '(' expression ')' ';'
       {
@@ -1703,7 +1710,7 @@ statement:
       	$$ = (Op*)op;
 		OpDrawText_set_text(op, $3);
 		OpDrawText_set_text_mode(op, path);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| MESSAGE '(' TEXTCONTENT ',' expression ')' ';'
       {
@@ -1711,7 +1718,7 @@ statement:
       	$$ = (Op*)op;
 		OpPrintMessage_set_message(op, $3);
 		OpPrintMessage_set_value(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
   		free($3);
 	  }
       	| PREMESSAGE '(' TEXTCONTENT ',' expression ')' ';'
@@ -1721,88 +1728,88 @@ statement:
 		OpPrintMessage_set_message(op, $3);
 		OpPrintMessage_set_value(op, $5);
       	Op_set_for_prerunning($$);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
   		free($3);
 	  }
       
       | CLIP '(' ')' ';'
       {
       	$$ = OpClip_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | CLIPPRESERVE '(' ')' ';'
       {
       	$$ = OpClipPreserve_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | RESETCLIP '(' ')' ';'
       {
       	$$ = OpResetClip_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | FILLPRESERVE '(' ')' ';'
       {
       	$$ = OpFillPreserve_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | STROKEPRESERVE '(' ')' ';'
       {
       	$$ = OpStrokePreserve_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | FILL '(' ')' ';'
       {
       	$$ = OpFill_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | STROKE '(' ')' ';'
       {
       	$$ = OpStroke_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | PAINT '(' ')' ';'
       {
       	$$ = OpPaint_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | PAINT '(' expression ')' ';'
       {
       	$$ = OpPaint_new();
       	OpPaint_set_alpha((OpPaint*)$$, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
       | PUSHGROUP '(' ')' ';'
       {
       	$$ = OpPushGroup_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       	| USEPATTERN '(' expression ')' ';'
       {
 		OpRecallPattern *op = (OpRecallPattern*)OpRecallPattern_new();
       	$$ = (Op*)op;
 		OpRecallPattern_set_number(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       
       | SAVE '(' ')' ';'
       {
       	$$ = OpSave_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       
       | RESTORE '(' ')' ';'
       {
       	$$ = OpRestore_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 ;
 
@@ -1860,19 +1867,19 @@ expression:
 		OpRandom *op = (OpRandom *)OpRandom_new();
       	$$ = (Op*)op;
     	OpRandom_set_value(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| RAND '(' ')'
       {
 		OpRandom *op = (OpRandom *)OpRandom_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       
       | POPGROUP '(' ')'
       {
       	$$ = OpPopGroup_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       | GROUP '(' ')' block
       {
@@ -1892,14 +1899,14 @@ expression:
 			OpParseImport_set_name((OpParseImport*)$$, $3);
 			OpParseImport_set_program((OpParseImport*)$$, OpParser_get_program(p));
 			OpParseImport_set_prefix((OpParseImport*)$$, OpParser_get_filename_prefix(p));
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       | GETIMPORTEXTENTS '(' expression ')'
       {
 			$$ = OpGetImportExtents_new();
 			OpGetImportExtents_set_number((OpGetImportExtents*)$$, $3);
 			OpGetImportExtents_set_program((OpGetImportExtents*)$$, OpParser_get_program(p));
-      		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
+      		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       
     | NEWLINEAR '(' expression ','
@@ -1922,7 +1929,7 @@ expression:
       	OpNewLinear_set_y1(op, $5);
       	OpNewLinear_set_x2(op, $7);
       	OpNewLinear_set_y2(op, $9);
-  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @10.last_line, @10.last_column);
       }
       NewPatternFirstBlock
       {
@@ -1943,7 +1950,7 @@ expression:
       	OpNewLinear *op = (OpNewLinear*)OpNewLinear_new();
       	OpParser_set_temp_op(p, (Op*)op);
 		OpNewLinear_set_params(op, $3);
-  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       NewPatternFirstBlock
       {
@@ -1975,7 +1982,7 @@ expression:
       	OpNewRadial_set_x2(op, $9);
       	OpNewRadial_set_y2(op, $11);
       	OpNewRadial_set_r2(op, $13);
-  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @14.last_line, @14.last_column);
       }
       NewPatternFirstBlock
       {
@@ -1996,7 +2003,7 @@ expression:
       	OpNewRadial *op = (OpNewRadial*)OpNewRadial_new();
       	OpParser_set_temp_op(p, (Op*)op);
 		OpNewRadial_set_params(op, $3);
-  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos((Op*)op, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
       NewPatternFirstBlock
       {
@@ -2149,102 +2156,102 @@ expression:
 		OpGetTextExtents *op = (OpGetTextExtents*)OpGetTextExtents_new();
       	$$ = (Op*)op;
 		OpGetTextExtents_set_text(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| FONTEXTENTS '('  ')'
       {
 		Op *op = (Op*)OpGetFontExtents_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       	| PATHEXTENTS '('  ')'
       {
 		Op *op = (Op*)OpGetPathExtents_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
 		| GETLINEWIDTH '(' ')'
       {
       	$$ = OpGetLineWidth_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| GETDASH '(' ')'
       {
       	$$ = OpGetDashArray_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| GETDASHOFFSET '(' ')'
       {
       	$$ = OpGetDashOffset_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| PI '('  ')'
       {
       	$$ = OpPi_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| PHI '('  ')'
       {
       	$$ = OpPhi_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| GETTIMEINSECS '('  ')'
       {
       	$$ = OpGetTimeInSecs_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       	| GETGMTTIME '(' expression ')'
       {
 		Op1 *op = (Op1*)OpGetGMTTime_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| GETLOCALTIME '(' expression ')'
       {
 		Op1 *op = (Op1*)OpGetLocalTime_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       	| GETENV '(' expression ')'
       {
 		Op1 *op = (Op1*)OpGetEnv_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
 		| RED '('  ')'
       {
       	$$ = OpGetRedColor_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| GREEN '('  ')'
       {
       	$$ = OpGetGreenColor_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| BLUE '('  ')'
       {
       	$$ = OpGetBlueColor_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| BLACK '('  ')'
       {
       	$$ = OpGetBlackColor_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 		| WHITE '('  ')'
       {
       	$$ = OpGetWhiteColor_new();
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       	| RGBCOLOR '(' expression ')'
       {
 		Op *op = OpGetRGBColor_new();
       	$$ = op;
 		OpGetRGBColor_set_name((OpGetRGBColor*)op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
 	  }
       | '[' number_list ']'
       {
@@ -2252,7 +2259,7 @@ expression:
       	$$ = (Op*)op;
       	OpGetValue_copy_variable(op, $2);
       	OpVariable_free($2);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       | '[' string_list ']'
       {
@@ -2260,7 +2267,7 @@ expression:
       	$$ = (Op*)op;
       	OpGetValue_copy_variable(op, $2);
       	OpVariable_free($2);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
       | GETFIRST '(' expression ')'
       {
@@ -2314,7 +2321,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $3);
       	Op2_set_operande2(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
     }
     | expression APPEND expression
     {
@@ -2324,11 +2331,11 @@ expression:
       	Op2_set_operande2(op, $3);
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
     }
-      	| GETOUTPUTSIZE '(' ')'
+  	| GETOUTPUTSIZE '(' ')'
       {
 		Op *op = (Op *)OpGetOutputSize_new();
       	$$ = (Op*)op;
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
 
     | IDENTIFIER
@@ -2352,7 +2359,7 @@ expression:
       	OpGetVariable_set_variable_number(opg, var_num);
       	
       	Op2_set_operande1(op, (Op*)opg);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
   		free($1);
       }
 
@@ -2450,7 +2457,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $3);
       	Op2_set_operande2(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
 
     | MODULO '(' expression ',' expression ')'
@@ -2459,7 +2466,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $3);
       	Op2_set_operande2(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
 
     | '(' expression ')'
@@ -2515,14 +2522,14 @@ expression:
       	Op1 *op = (Op1*)OpStrToDouble_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| DTOSTR '(' expression ')'
       {
       	OpDoubleToStr *op = (OpDoubleToStr*)OpDoubleToStr_new();
       	$$ = (Op*)op;
 		OpRectangle_set_double(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| DTOSTR '(' expression ',' expression ')'
       {
@@ -2530,84 +2537,84 @@ expression:
       	$$ = (Op*)op;
 		OpRectangle_set_double(op, $3);
 		OpRectangle_set_decimals(op, $5);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       }
 		| RADIANS '(' expression ')'
       {
       	Op1 *op = (Op1*)OpRadians_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| DEGREES '(' expression ')'
       {
       	Op1 *op = (Op1*)OpDegrees_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| COS '(' expression ')'
       {
       	Op1 *op = (Op1*)OpCos_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| ACOS '(' expression ')'
       {
       	Op1 *op = (Op1*)OpAcos_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| SIN '(' expression ')'
       {
       	Op1 *op = (Op1*)OpSin_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| ASIN '(' expression ')'
       {
       	Op1 *op = (Op1*)OpAsin_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| TAN '(' expression ')'
       {
       	Op1 *op = (Op1*)OpTan_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| ATAN '(' expression ')'
       {
       	Op1 *op = (Op1*)OpAtan_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| FLOOR '(' expression ')'
       {
       	Op1 *op = (Op1*)OpFloor_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| CEIL '(' expression ')'
       {
       	Op1 *op = (Op1*)OpCeil_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 		| SQRT '(' expression ')'
       {
       	Op1 *op = (Op1*)OpSqrt_new();
       	$$ = (Op*)op;
 		Op1_set_operande(op, $3);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
 ;

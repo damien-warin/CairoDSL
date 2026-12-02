@@ -32,7 +32,7 @@ int main(int argc, char **argv)
     //Check Add DOUBLE / DOUBLE
     OpVariable_set_double(&v1, D1);
     OpVariable_set_double(&v2, D2);
-    if(check_args_div(&v1, &v2) == -1)
+    if(check_args_div(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLE / DOUBLE should work");
@@ -64,7 +64,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&v2, DOUBLES);
     OpVariable_append_double(&v2, D2);
     OpVariable_append_double(&v2, D21);
-    if(check_args_div(&v1, &v2) == -1)
+    if(check_args_div(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLE / DOUBLES should work");
@@ -102,7 +102,7 @@ int main(int argc, char **argv)
     OpVariable_append_double(&v1, D11);
     OpVariable_set_type(&v2, DOUBLE);
     OpVariable_set_double(&v2, D2);
-    if(check_args_div(&v1, &v2) == -1)
+    if(check_args_div(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLES / DOUBLE should work");
@@ -141,7 +141,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&v2, DOUBLES);
     OpVariable_append_double(&v2, D2);
     OpVariable_append_double(&v2, D21);
-    if(check_args_div(&v1, &v2) == -1)
+    if(check_args_div(&v1, &v2, &err) == -1)
     {
     	ret = -1;
     	log_error("check DOUBLES / DOUBLES with same number of elements should work");
@@ -169,7 +169,7 @@ int main(int argc, char **argv)
     }
     //Check Add DOUBLES / DOUBLES different sizes
     OpVariable_append_double(&v2, D21);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES / DOUBLES with different sizes shouldn't work");
@@ -184,7 +184,7 @@ int main(int argc, char **argv)
 
     OpVariable_set_string(&v1, S1);
     OpVariable_set_string(&v2, S2);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING / STRING shouldn't work");
@@ -199,7 +199,7 @@ int main(int argc, char **argv)
     OpVariable_set_string(&v1, S1);
     OpVariable_append_string(&v2, S2);
     OpVariable_append_string(&v2, S21);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING / STRINGS shouldn't work");
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
     OpVariable_append_string(&v1, S1);
     OpVariable_append_string(&v1, S11);
     OpVariable_set_string(&v2, S2);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS / STRING shouldn't work");
@@ -230,7 +230,7 @@ int main(int argc, char **argv)
     OpVariable_append_string(&v1, S11);
     OpVariable_append_string(&v2, S2);
     OpVariable_append_string(&v2, S21);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS / STRINGS shouldn't work");
@@ -242,7 +242,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_double(&v1, D1);
     OpVariable_set_string(&v2, S11);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLE / STRING shouldn't work");
@@ -255,7 +255,7 @@ int main(int argc, char **argv)
     OpVariable_set_double(&v1, D1);
     OpVariable_append_string(&v2, S11);
     OpVariable_append_string(&v2, S11);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLE / STRINGS shouldn't work");
@@ -268,7 +268,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_append_double(&v1, D1);
     OpVariable_set_string(&v2, S11);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES / STRING shouldn't work");
@@ -281,7 +281,7 @@ int main(int argc, char **argv)
     OpVariable_append_double(&v1, D1);
     OpVariable_append_string(&v2, S11);
     OpVariable_append_string(&v2, S11);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check DOUBLES / STRINGS shouldn't work");
@@ -293,7 +293,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_set_string(&v1, S1);
     OpVariable_set_double(&v2, D1);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING / DOUBLE shouldn't work");
@@ -306,7 +306,7 @@ int main(int argc, char **argv)
     OpVariable_set_string(&v1, S1);
     OpVariable_append_double(&v2, D1);
     OpVariable_append_double(&v2, D1);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRING / DOUBLES shouldn't work");
@@ -318,7 +318,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_append_string(&v1, S1);
     OpVariable_set_double(&v2, D1);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS / DOUBLE shouldn't work");
@@ -330,7 +330,7 @@ int main(int argc, char **argv)
     OpVariable_set_type(&res, NONE);
     OpVariable_append_string(&v1, S1);
     OpVariable_append_double(&v2, D1);
-    if(check_args_div(&v1, &v2) == 0)
+    if(check_args_div(&v1, &v2, &err) == 0)
     {
     	ret = -1;
     	log_error("check STRINGS / DOUBLES shouldn't work");
