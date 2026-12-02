@@ -484,6 +484,7 @@ void MainWindow::setupUi() {
 
     messagesLayout->addWidget(messagesHeader);
     messagesLayout->addWidget(messagesList);
+    messagesList->setAutoScroll(false);
 
     rightSplitter->addWidget(outputPanel);
     rightSplitter->addWidget(messagesPanel);
@@ -606,79 +607,111 @@ void MainWindow::setupCompleter() {
 
 void MainWindow::applyDarkStyle() {
     QString style = R"(
-        QMainWindow { background-color: #202124; color: #eee; }
-        QWidget { color: #eee; font-family: sans-serif; }
+        QMainWindow { background-color: #040b28; color: #f1f5f9; }
+        QWidget { color: #f1f5f9; font-family: sans-serif; }
         
         #editorHeader, #panelHeader {
-            background-color: #292a2d;
-            border-bottom: 1px solid #444;
+            background-color: #091647;
+            border-bottom: 1px solid #1b327a;
             padding: 0 5px;
         }
 
         QPlainTextEdit {
             background-color: #ffffff;
-            color: #000;
+            color: #000000;
             font-family: monospace;
             font-size: 14px;
             border: none;
         }
 
 		QMenu {
-			background-color: #303030;
-			color: #ffffff;
+			background-color: #07123a;
+			color: #f8fafc;
+			border: 1px solid #1b327a;
 		}
 		
 		QMenu::item {
-			background-color: #303030;
-			color: #ffffff;
+			background-color: #07123a;
+			color: #f8fafc;
 			padding: 5px 20px;
 		}
 		
 		QMenu::item:selected {
-			background-color: #505050;
-			color: #ffffff;
+			background-color: #162e78;
+			color: #fde047;
 		}
 
         QPushButton {
-            background-color: #555;
-            color: white;
-            border: none;
+            background-color: #122666;
+            color: #f8fafc;
+            border: 1px solid #24439c;
             border-radius: 4px;
             padding: 5px 12px;
             margin-left: 4px;
         }
 
         QToolButton {
-            background-color: #555;
-            color: white;
-            border: none;
+            background-color: #122666;
+            color: #f8fafc;
+            border: 1px solid #24439c;
             border-radius: 4px;
             padding: 5px 12px;
             margin-left: 4px;
         }
 
 		QPushButton:pressed {
-			background-color: #3d3d3d;
+			background-color: #0b1844;
+			border-color: #f59e0b;
 			padding-top: 6px;
 			padding-bottom: 4px;
 		}
 
-        QPushButton:hover { background-color: #666; }
-        QPushButton:disabled { background-color: #444; color: #888; }
+        QPushButton:hover, QToolButton:hover {
+            background-color: #1b3587;
+            border-color: #f59e0b;
+        }
 
-        #sendButton { background-color: #4caf50; font-weight: bold; }
-        #sendButton:hover { background-color: #5bc660; }
+        QPushButton:disabled, QToolButton:disabled {
+            background-color: #081233;
+            border-color: #13245c;
+            color: #64748b;
+        }
+
+        #sendButton {
+            background-color: #d97706;
+            color: #090d1f;
+            border: 1px solid #fbbf24;
+            font-weight: bold;
+        }
+
+        #sendButton:hover {
+            background-color: #f59e0b;
+            color: #050814;
+        }
 
         QListWidget {
-            background-color: #1e1f22;
+            background-color: #03081f;
             border: none;
             font-family: monospace;
             font-size: 13px;
         }
-        QListWidget::item { padding: 6px; margin-bottom: 2px; }
-        QListWidget::item:hover { background-color: #383a40; }
 
-        QSplitter::handle { background-color: #444; }
+        QListWidget::item {
+            padding: 6px;
+            margin-bottom: 2px;
+            border-radius: 3px;
+        }
+
+        QListWidget::item:selected {
+            background-color: #172f7a;
+            color: #fde047;
+        }
+
+        QListWidget::item:hover {
+            background-color: #0d1f5c;
+        }
+
+        QSplitter::handle { background-color: #1b327a; }
     )";
     this->setStyleSheet(style);
 
@@ -1097,21 +1130,36 @@ void MainWindow::onMessageClicked(QListWidgetItem *item) {
 
 void MainWindow::selectEditorPosition(int firstLine, int firstColumn, int lastLine, int lastColumn) {
     QTextDocument *doc = editor->document();
-    
-    QTextBlock startBlock = doc->findBlockByLineNumber(firstLine - 1);
-    int startPos = startBlock.position() + qMax(0, firstColumn - 1);
+    if (!doc || firstLine <= 0) {
+        return;
+    }
+
+    QTextBlock startBlock = doc->findBlockByNumber(firstLine - 1);
+    if (!startBlock.isValid()) {
+        return;
+    }
+
+    // block.length() inclut le '\n' final (sauf dernier bloc), donc max index valide = length() - 1
+    int maxStartCol = qMax(0, startBlock.length() - 1);
+    int startCol = qBound(0, firstColumn - 1, maxStartCol);
+    int startPos = startBlock.position() + startCol;
 
     int endPos = startPos;
     if (lastLine > 0 && lastColumn > 0) {
-        QTextBlock endBlock = doc->findBlockByLineNumber(lastLine - 1);
-        endPos = endBlock.position() + qMax(0, lastColumn - 1);
+        QTextBlock endBlock = doc->findBlockByNumber(lastLine - 1);
+        if (endBlock.isValid()) {
+            int maxEndCol = qMax(0, endBlock.length() - 1);
+            int endCol = qBound(0, lastColumn - 1, maxEndCol);
+            endPos = endBlock.position() + endCol;
+        }
     }
 
     QTextCursor cursor(doc);
     cursor.setPosition(startPos);
     cursor.setPosition(endPos, QTextCursor::KeepAnchor);
-    
+
     editor->setTextCursor(cursor);
+    editor->ensureCursorVisible();
     editor->setFocus();
 }
 

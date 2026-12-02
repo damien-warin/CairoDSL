@@ -45,5 +45,8 @@ int main(int argc, char *argv[]) {
     w.setWindowTitle("Cairo DSL Editor");
     w.show();
 
+    QIcon icon(":/icons/cairo.png");
+
+    app.setWindowIcon(icon);
     return app.exec();
 }
