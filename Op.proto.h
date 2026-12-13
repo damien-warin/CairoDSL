@@ -1,5 +1,6 @@
 /* /home/damien/dev/cairo/Op.c */
 const char *_Op_get_running_state_string(OpRunningState state);
+const char *_OpVarType_get_char_string(OpVarType type);
 void OpVariable_init(OpVariable *self);
 OpVariable *OpVariable_new(void);
 void OpVariable_terminate(OpVariable *self);

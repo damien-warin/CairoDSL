@@ -13,6 +13,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <string.h>
+#include <OpErrors.h>
 
 
 OpIsa OpInitRandom_isa = {
@@ -345,12 +346,17 @@ int check_args_add(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
+	String_empty(err_msg);
 	switch(t1)
 	{
 	case NONE : 	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE, DOUBLES, STRING or STRINGS", _OpVarType_get_char_string(t1));
 					break;
 	case DOUBLE :	if(t2 != DOUBLE & t2 != DOUBLES)
+					{
 						ret = -1;
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
+					}
 					break;
 	case DOUBLES :	if(t2 != DOUBLE)
 					{
@@ -358,19 +364,22 @@ int check_args_add(OpVariable *v1, OpVariable *v2, String *err_msg)
 						{
 							if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
 							{
-								fprintf(stderr, "Differents size of DOUBLES : %zu <> %zu\n", OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
+								String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
 								ret = -1;
 							}
 						}
 						else
 						{
-							fprintf(stderr, "Type 1 is %d, type 2 not : %d !\n", t1, t2);
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
 							ret = -1;
 						}
 					}
 					break;
 	case STRING :	if(t2 != STRING && t2 != STRINGS)
+					{
 						ret = -1;
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "STRING or STRINGS", _OpVarType_get_char_string(t2));
+					}
 					break;
 	case STRINGS :	if(t2 != STRING)
 					{
@@ -378,13 +387,13 @@ int check_args_add(OpVariable *v1, OpVariable *v2, String *err_msg)
 						{
 							if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
 							{
-								fprintf(stderr, "Differents size of STRINGS : %zu <> %zu\n", OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
+								String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
 								ret = -1;
 							}
 						}
 						else
 						{
-							fprintf(stderr, "Type 1 is %d, type 2 not : %d !\n", t1, t2);
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "STRING or STRINGS", _OpVarType_get_char_string(t2));
 							ret = -1;
 						}
 					}
@@ -479,24 +488,36 @@ int check_args_del(OpVariable *v1, OpVariable *v2, String *err_msg)
 	switch(t1)
 	{
 	case NONE : 	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case DOUBLE :	if(t2 != DOUBLE && t2 != DOUBLES)
-						ret = -1;
+						{
+							ret = -1;
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
+						}
 					break;
 	case DOUBLES :	if(t2 != DOUBLE)
 					{
 						if(t2 == DOUBLES)
 						{
 							if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
+							{
 								ret = -1;
+								String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
+							}
 						}
 						else
+						{
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
 							ret = -1;
+						}
 					}
 					break;
 	case STRING :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case STRINGS :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	}
 	return ret;
@@ -588,24 +609,36 @@ int check_args_mult(OpVariable *v1, OpVariable *v2, String *err_msg)
 	switch(t1)
 	{
 	case NONE : 	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case DOUBLE :	if(t2 != DOUBLE && t2 != DOUBLES)
-						ret = -1;
+						{
+							ret = -1;
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
+						}
 					break;
 	case DOUBLES :	if(t2 != DOUBLE)
 					{
 						if(t2 == DOUBLES)
 						{
 							if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
+							{
 								ret = -1;
+								String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
+							}
 						}
 						else
+						{
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
 							ret = -1;
+						}
 					}
 					break;
 	case STRING :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case STRINGS :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	}
 	return ret;
@@ -745,24 +778,36 @@ int check_args_div(OpVariable *v1, OpVariable *v2, String *err_msg)
 	switch(t1)
 	{
 	case NONE : 	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case DOUBLE :	if(t2 != DOUBLE && t2 != DOUBLES)
-						ret = -1;
+						{
+							ret = -1;
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
+						}
 					break;
 	case DOUBLES :	if(t2 != DOUBLE)
 					{
 						if(t2 == DOUBLES)
 						{
 							if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
+							{
 								ret = -1;
+								String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
+							}
 						}
 						else
+						{
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t2));
 							ret = -1;
+						}
 					}
 					break;
 	case STRING :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	case STRINGS :	ret = -1;
+					String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 					break;
 	}
 	return ret;
@@ -814,9 +859,15 @@ int check_args_equ(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != t2)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_TYPES], _OpVarType_get_char_string(t1), _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -850,9 +901,15 @@ int check_args_notequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != t2)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_TYPES], _OpVarType_get_char_string(t1), _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	if(OpVariable_get_number_elements(v1) != OpVariable_get_number_elements(v2))
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_OPERANDES_DIFFERENT_SIZES], OpVariable_get_number_elements(v1), OpVariable_get_number_elements(v2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -899,9 +956,15 @@ int check_args_inf(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -948,9 +1011,15 @@ int check_args_infequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -997,9 +1066,15 @@ int check_args_sup(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1046,9 +1121,15 @@ int check_args_supequ(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1091,9 +1172,15 @@ int check_args_power(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1139,9 +1226,15 @@ int check_args_modulo(OpVariable *v1, OpVariable *v2, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	if(t1 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	if(t2 != DOUBLE)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t2));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1194,7 +1287,10 @@ int check_args_radians(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1246,7 +1342,10 @@ int check_args_degrees(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1298,7 +1397,10 @@ int check_args_neg(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1350,7 +1452,10 @@ int check_args_floor(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1402,7 +1507,10 @@ int check_args_ceil(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1454,7 +1562,10 @@ int check_args_cos(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1506,7 +1617,10 @@ int check_args_acos(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1558,7 +1672,10 @@ int check_args_sin(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1610,7 +1727,10 @@ int check_args_asin(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1662,7 +1782,10 @@ int check_args_tan(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1714,7 +1837,10 @@ int check_args_atan(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 
@@ -1766,7 +1892,10 @@ int check_args_sqrt(OpVariable *v, String *err_msg)
 	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
+	}
 	return ret;
 }
 

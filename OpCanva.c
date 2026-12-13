@@ -1855,7 +1855,7 @@ int OpSetDashArray_execute(OpSetDashArray *self, OpCanvaContext *canvactx)
 		else
 		{
 			ret = -1;
-			OpContext_set_running_state(ctx, (Op*)self, Error, "first operande must be a DOUBLES");
+			OpContext_set_running_state(ctx, (Op*)self, Error, "First operande must be a DOUBLES");
 		}
 	}
 	OpVariable_terminate(&v);

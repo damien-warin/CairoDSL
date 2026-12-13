@@ -16,6 +16,7 @@
 #include <string.h>
 #include <log.h>
 #include <OpProgram.h>
+#include <OpErrors.h>
 
 const char *_Op_get_running_state_string(OpRunningState state)
 {
@@ -36,6 +37,24 @@ const char *_Op_get_running_state_string(OpRunningState state)
 	case Error :		return "Error";
 						break;
 	case ParseError :	return "ParseError";
+						break;
+	}
+	return "";
+}
+
+const char *_OpVarType_get_char_string(OpVarType type)
+{
+	switch(type)
+	{
+	case NONE : 		return "NONE";
+						break;
+	case DOUBLE :		return "DOUBLE";
+						break;
+	case DOUBLES :		return "DOUBLES";
+						break;
+	case STRING :		return "STRING";
+						break;
+	case STRINGS :		return "STRINGS";
 						break;
 	}
 	return "";
@@ -150,7 +169,7 @@ static int _OpVariable_set_double_at_index(OpVariable *self, size_t index, doubl
 	if(index >= self->number_of_elements)
 	{
 		String_empty(err_msg);
-		String_append_printf(err_msg, "Trying to record DOUBLE value in an offset %zu >= %zu elements in array.", index, self->number_of_elements);
+		String_append_printf(err_msg, Op_error_messages[MSG_INDEX_OUT_OF_RANGE], index, self->number_of_elements);
 		return -1;
 	}
 	self->vs[index] = val;
@@ -164,7 +183,7 @@ static int _OpVariable_set_char_string_at_index(OpVariable *self, size_t index, 
 	if(index >= self->number_of_elements)
 	{
 		String_empty(err_msg);
-		String_append_printf(err_msg, "Trying to record STRING value in an offset %zu >= %zu elements in array.", index, self->number_of_elements);
+		String_append_printf(err_msg, Op_error_messages[MSG_INDEX_OUT_OF_RANGE], index, self->number_of_elements);
 		return -1;
 	}
 	if(self->strings[index] != NULL)
@@ -182,7 +201,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 		case NONE :
 		case DOUBLE :
 		case STRING :	String_empty(err_msg);
-						String_append_printf(err_msg, "Trying to record values in a non array variable");
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLES or STRINGS", _OpVarType_get_char_string(self->type));
 						return -1;
 						break;
 		case DOUBLES : 	if(other->type == DOUBLE)
@@ -194,7 +213,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 							if(other->number_of_elements == 0)
 							{
 								String_empty(err_msg);
-								String_append_printf(err_msg, "Trying to record value from an empty array.");
+								String_append_char_string(err_msg, Op_error_messages[MSG_EMPTY_RIGHT_OPERANDE]);
 								return -1;
 							}
 							return _OpVariable_set_double_at_index(self, indexs[0], other->vs[0], err_msg);
@@ -202,7 +221,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 						else
 						{
 							String_empty(err_msg);
-							String_append_printf(err_msg, "Trying to record a value from incompatible type.");
+							String_append_printf(err_msg, Op_error_messages[MSG_INCOMPATIBLES_TYPES], _OpVarType_get_char_string(other->type), "DOUBLE or DOUBLES");
 							return -1;
 						}
 		case STRINGS :	if(other->type == STRING)
@@ -216,7 +235,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 							if(other->number_of_elements == 0)
 							{
 								String_empty(err_msg);
-								String_append_printf(err_msg, "Trying to record value from an empty array.");
+								String_append_char_string(err_msg, Op_error_messages[MSG_EMPTY_RIGHT_OPERANDE]);
 								return -1;
 							}
 							return _OpVariable_set_char_string_at_index(self, indexs[0], other->strings[0], err_msg);
@@ -225,7 +244,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 						else
 						{
 							String_empty(err_msg);
-							String_append_char_string(err_msg, "Trying to record a value from incompatible type.");
+							String_append_printf(err_msg, Op_error_messages[MSG_INCOMPATIBLES_TYPES], _OpVarType_get_char_string(other->type), "STRING or STRINGS");
 							return -1;
 						}
 		}
@@ -257,7 +276,10 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 			else
 			{
 				String_empty(err_msg);
-				String_append_printf(err_msg, "Trying to record values from incompatible types.");
+				if(self->type == DOUBLES)
+					String_append_printf(err_msg, Op_error_messages[MSG_INCOMPATIBLES_TYPES], _OpVarType_get_char_string(other->type), "DOUBLE or DOUBLES");
+				else if(self->type == STRINGS)
+					String_append_printf(err_msg, Op_error_messages[MSG_INCOMPATIBLES_TYPES], _OpVarType_get_char_string(other->type), "STRING or STRINGS");
 				return -1;
 			}
 		}
@@ -266,7 +288,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 			if(nb_indexs > other->number_of_elements)
 			{
 				String_empty(err_msg);
-				String_append_printf(err_msg, "Trying to record value from a offset %zu >= %zu elements in org array.", nb_indexs, other->number_of_elements);
+				String_append_printf(err_msg, Op_error_messages[MSG_INDEX_OUT_OF_RANGE], nb_indexs, other->number_of_elements);
 				return -1;
 			}
 			switch(self->type)
@@ -274,7 +296,7 @@ int OpVariable_copy_with_indexs(OpVariable *self, OpVariable *other, size_t *ind
 			case NONE :
 			case DOUBLE :
 			case STRING :	String_empty(err_msg);
-							String_append_printf(err_msg, "Trying to record values in a non array variable");
+							String_append_printf(err_msg, Op_error_messages[MSG_BAD_LEFT_OPERANDE_TYPE], "DOUBLES or STRINGS", _OpVarType_get_char_string(self->type));
 							return -1;
 							break;
 			case DOUBLES : {
@@ -1080,7 +1102,7 @@ int Op_execute_get_double(Op *self, Op *sender, OpContext *ctx, double *d)
 			{
 				String m;
 				String_init(&m);
-				String_append_printf(&m, "%s not enough objects in list", sender->isa->name);
+				String_append_printf(&m, Op_error_messages[MSG_EMPTY_RIGHT_OPERANDE_NAMED], sender->isa->name);
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 				ret = -1;
@@ -1090,7 +1112,7 @@ int Op_execute_get_double(Op *self, Op *sender, OpContext *ctx, double *d)
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s trying to get DOUBLE into an incompatible type", sender->isa->name);
+			String_append_printf(&m, Op_error_messages[MSG_BAD_OPERANDE_TYPE_NAMED], sender->isa->name, "DOUBLE or DOUBLES", _OpVarType_get_char_string(t));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -1119,7 +1141,7 @@ int Op_execute_get_doubles(Op *self, Op *sender, OpContext *ctx, double **d, siz
 			{
 				String m;
 				String_init(&m);
-				String_append_printf(&m, "Not enough objects for %s : %zu < %zu", sender->isa->name, *nb, expect);
+				String_append_printf(&m, Op_error_messages[MSG_NOT_ENOUGH_RIGHT_OPERANDE_NAMED], sender->isa->name, *nb, expect);
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 				ret = -1;
@@ -1129,7 +1151,7 @@ int Op_execute_get_doubles(Op *self, Op *sender, OpContext *ctx, double **d, siz
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s trying to get DOUBLES into an incompatible type", sender->isa->name);
+			String_append_printf(&m, Op_error_messages[MSG_BAD_OPERANDE_TYPE_NAMED], sender->isa->name, "DOUBLES", _OpVarType_get_char_string(t));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -1159,7 +1181,7 @@ int Op_execute_get_string(Op *self, Op *sender, OpContext *ctx, const char **s)
 			{
 				String m;
 				String_init(&m);
-				String_append_printf(&m, "%s not enough objects in list", sender->isa->name);
+				String_append_printf(&m, Op_error_messages[MSG_EMPTY_RIGHT_OPERANDE_NAMED], sender->isa->name);
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 				ret = -1;
@@ -1169,7 +1191,7 @@ int Op_execute_get_string(Op *self, Op *sender, OpContext *ctx, const char **s)
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s trying to get STRING into an incompatible type", sender->isa->name);
+			String_append_printf(&m, Op_error_messages[MSG_BAD_OPERANDE_TYPE_NAMED], sender->isa->name, "STRING or STRINGS", _OpVarType_get_char_string(t));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -1198,7 +1220,7 @@ int Op_execute_get_strings(Op *self, Op *sender, OpContext *ctx, const char * co
 			{
 				String m;
 				String_init(&m);
-				String_append_printf(&m, "Not enough objects for %s : %zu < %zu", sender->isa->name, *nb, expect);
+				String_append_printf(&m, Op_error_messages[MSG_NOT_ENOUGH_RIGHT_OPERANDE_NAMED], sender->isa->name, *nb, expect);
 				OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 				String_finalize(&m);
 				ret = -1;
@@ -1208,7 +1230,7 @@ int Op_execute_get_strings(Op *self, Op *sender, OpContext *ctx, const char * co
 		{
 			String m;
 			String_init(&m);
-			String_append_printf(&m, "%s trying t get STRINGS into an incompatible type", sender->isa->name);
+			String_append_printf(&m, Op_error_messages[MSG_BAD_OPERANDE_TYPE_NAMED], sender->isa->name, "STRINGS", _OpVarType_get_char_string(t));
 			OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
 			String_finalize(&m);
 			ret = -1;
@@ -2131,7 +2153,11 @@ int OpForEach_execute(OpForEach *self, OpContext *ctx)
 	}
 	else
 	{
-		OpContext_set_running_state(ctx, (Op*)self, Error, "Value gave in ForEach is not an array");
+		String m;
+		String_init(&m);
+		String_append_printf(&m, Op_error_messages[MSG_INCOMPATIBLES_TYPES_NAMED], self->value->isa->name, _OpVarType_get_char_string(t), "DOUBLES or STRINGS");
+		OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&m));
+		String_finalize(&m);
 		log_trace("ForEach %p Stopped\n", self);
 		return -1;
 	}
@@ -2318,7 +2344,11 @@ int OpIntervalGen_execute(OpIntervalGen *self, OpContext *ctx)
 					else
 					{
 						ret = -1;
-						OpContext_set_running_state(ctx, (Op*)self, Error, "Interval Generated with step = 0");
+						String err;
+						String_init(&err);
+						String_append_printf(&err, Op_error_messages[MSG_0_NOT_ALLOWED], "step", ((Op*)self)->isa->name);
+						OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&err));
+						String_finalize(&err);
 					}
 				}
 			}
@@ -2487,7 +2517,11 @@ int OpSetVariable_execute(OpSetVariable *self, OpContext *ctx)
 				else
 				{
 					ret = -1;
-					OpContext_set_running_state(ctx, (Op*)self, Error, "Not compatible type given for indexs");
+					String err;
+					String_init(&err);
+					String_append_printf(&err, Op_error_messages[MSG_BAD_INDEX_TYPE], _OpVarType_get_char_string(OpVariable_get_type(v)), "DOUBLE or DOUBLES");
+					OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&err));
+					String_finalize(&err);
 				}
 				if(ret == 0)
 				{
@@ -2497,7 +2531,11 @@ int OpSetVariable_execute(OpSetVariable *self, OpContext *ctx)
 						if(OpVariable_get_double(v) < 0)
 						{
 							ret = -1;
-							OpContext_set_running_state(ctx, (Op*)self, Error, "Negative index while set in var");
+							String err;
+							String_init(&err);
+							String_append_printf(&err, Op_error_messages[MSG_NEGATIVE_INDEX], (size_t)OpVariable_get_double(v));
+							OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&err));
+							String_finalize(&err);
 						}
 						else
 						{
@@ -2511,7 +2549,11 @@ int OpSetVariable_execute(OpSetVariable *self, OpContext *ctx)
 							if(i[cpt] < 0)
 							{
 								ret = -1;
-								OpContext_set_running_state(ctx, (Op*)self, Error, "Negative index while set in var");
+								String err;
+								String_init(&err);
+								String_append_printf(&err, Op_error_messages[MSG_NEGATIVE_INDEX], (size_t)i[cpt]);
+								OpContext_set_running_state(ctx, (Op*)self, Error, String_get_char_string(&err));
+								String_finalize(&err);
 							}
 							else
 							{
@@ -2858,7 +2900,7 @@ int check_args_crochets(OpVariable *v1, OpVariable *v2, String *err_msg)
 	if(t2 != DOUBLE && t2 != DOUBLES)
 	{
 		String_empty(err_msg);
-		String_append_char_string(err_msg, "Operator [] not not support other type than DOUBLE or DOUBLES in []");
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "DOUBLE or DOUBLES");
 		return -1;
 	}
 	return ret;
@@ -2947,23 +2989,39 @@ int compute_concat(OpVariable *res, OpVariable *v1, OpVariable *v2, String *err_
 int check_args_concat(OpVariable *v1, OpVariable *v2, String *err_msg)
 {
 	int ret = 0;
+	String_empty(err_msg);
 	OpVarType t1 = OpVariable_get_type(v1), t2 = OpVariable_get_type(v2);
 	switch(t1)
 	{
 	case NONE :		if(t2 == NONE)//Allowing starting a list by empty state, will be completed by type of t2
+					{
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "Any types except NONE");
 						return -1;
+					}
 					break;
 	case DOUBLE :	if(t2 != DOUBLE && t2 != DOUBLES)
+					{
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "DOUBLE or DOUBLES");
 						return -1;
+					}
 					break;
 	case DOUBLES :	if(t2 != DOUBLE && t2 != DOUBLES)
+					{
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "DOUBLE or DOUBLES");
 						return -1;
+					}
 					break;
 	case STRING :	if(t2 != STRING && t2 != STRINGS)
+					{
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "STRING or STRINGS");
 						return -1;
+					}
 					break;
 	case STRINGS :	if(t2 != STRING && t2 != STRINGS)
+					{
+						String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], _OpVarType_get_char_string(t2), "STRING or STRINGS");
 						return -1;
+					}
 					break;
 	}
 	return ret;
@@ -3010,6 +3068,8 @@ int check_args_and(OpVariable *v1, OpVariable *v2, String *err_msg)
 		if(t1 == DOUBLE)
 			return 0;
 	}
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDES_TYPE], "DOUBLE", _OpVarType_get_char_string(t1), _OpVarType_get_char_string(t2));
 	return -1;
 }
 
@@ -3054,6 +3114,8 @@ int check_args_or(OpVariable *v1, OpVariable *v2, String *err_msg)
 		if(t1 == DOUBLE)
 			return 0;
 	}
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDES_TYPE], "DOUBLE", _OpVarType_get_char_string(t1), _OpVarType_get_char_string(t2));
 	return -1;
 }
 
@@ -3098,6 +3160,8 @@ int check_args_xor(OpVariable *v1, OpVariable *v2, String *err_msg)
 		if(t1 == DOUBLE)
 			return 0;
 	}
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDES_TYPE], "DOUBLE", _OpVarType_get_char_string(t1), _OpVarType_get_char_string(t2));
 	return -1;
 }
 
@@ -3262,11 +3326,14 @@ int compute_not(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_not(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t1 = OpVariable_get_type(v);
 	if(t1 != DOUBLE && t1 != DOUBLES)
+	{
+		String_empty(err_msg);
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t1));
 		return -1;
-	return ret;
+	}
+	return 0;
 }
 
 OpIsaOneOp OpNot_isa = {
@@ -3351,22 +3418,13 @@ int compute_get_first(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_get_first(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
-	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :	return -1;
-					break;
-	case DOUBLES :
-					break;
-	case STRING :
-					break;
-	case STRINGS :
-					break;
-	}
-	return ret;
+	if(t == DOUBLES || t == STRING || t == STRINGS)
+		return 0;
+
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLES, STRING or STRINGS", _OpVarType_get_char_string(t));
+	return -1;
 }
 
 OpIsaOneOp OpGetFirst_isa = {
@@ -3450,22 +3508,13 @@ int compute_get_last(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_get_last(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
-	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :	return -1;
-					break;
-	case DOUBLES :
-					break;
-	case STRING :
-					break;
-	case STRINGS :
-					break;
-	}
-	return ret;
+	if(t == DOUBLES || t == STRING || t == STRINGS)
+		return 0;
+
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLES, STRING or STRINGS", _OpVarType_get_char_string(t));
+	return -1;
 }
 
 OpIsaOneOp OpGetLast_isa = {
@@ -3506,22 +3555,14 @@ int compute_get_len(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_get_len(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
+	if(t != STRING)
 	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :	return -1;
-					break;
-	case DOUBLES :	return -1;
-					break;
-	case STRING :
-					break;
-	case STRINGS :	return -1;
-					break;
+		String_empty(err_msg);
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "STRING", _OpVarType_get_char_string(t));
+		return -1;
 	}
-	return ret;
+	return 0;
 }
 
 OpIsaOneOp OpGetLen_isa = {
@@ -3569,22 +3610,13 @@ int compute_get_size(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_get_size(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
-	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :	return -1;
-					break;
-	case DOUBLES :
-					break;
-	case STRING :
-					break;
-	case STRINGS :
-					break;
-	}
-	return ret;
+	if(t == DOUBLES || t == STRING || t == STRINGS)
+		return 0;
+
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLES, STRING or STRINGS", _OpVarType_get_char_string(t));
+	return -1;
 }
 
 OpIsaOneOp OpGetSize_isa = {
@@ -3637,22 +3669,13 @@ int compute_StrToDouble(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_StrToDouble(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
-	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :	return -1;
-					break;
-	case DOUBLES :	return -1;
-					break;
-	case STRING :
-					break;
-	case STRINGS :
-					break;
-	}
-	return ret;
+	if(t == STRING || t == STRINGS)
+		return 0;
+
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "STRING or STRINGS", _OpVarType_get_char_string(t));
+	return -1;
 }
 
 OpIsaOneOp OpStrToDouble_isa = {
@@ -3721,22 +3744,13 @@ int compute_DoubleToStr(OpVariable *res, OpVariable *v, int decimals, String *er
 
 int check_args_DoubleToStr(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
-	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :
-					break;
-	case DOUBLES :
-					break;
-	case STRING :	return -1;
-					break;
-	case STRINGS :	return -1;
-					break;
-	}
-	return ret;
+	if(t == DOUBLE || t == DOUBLES)
+		return 0;
+
+	String_empty(err_msg);
+	String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE or DOUBLES", _OpVarType_get_char_string(t));
+	return -1;
 }
 
 OpIsa OpDoubleToStr_isa = {

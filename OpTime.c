@@ -8,6 +8,7 @@
 
 #include <OpTime.h>
 #include <time.h>
+#include <OpErrors.h>
 
 OpIsa OpGetTimeInSecs_isa = {
 		.name="GetTimeInSecs",
@@ -75,22 +76,13 @@ int compute_getgmttime(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_GetGMTTime(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
+	if(t != DOUBLE)
 	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :
-					break;
-	case DOUBLES :	return -1;
-					break;
-	case STRING :	return -1;
-					break;
-	case STRINGS :	return -1;
-					break;
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t));
+		return -1;
 	}
-	return ret;
+	return 0;
 }
 
 OpIsaOneOp OpGetGMTTime_isa = {
@@ -155,22 +147,13 @@ int compute_getlocaltime(OpVariable *res, OpVariable *v, String *err_msg)
 
 int check_args_GetLocalTime(OpVariable *v, String *err_msg)
 {
-	int ret = 0;
 	OpVarType t = OpVariable_get_type(v);
-	switch(t)
+	if(t != DOUBLE)
 	{
-	case NONE :		return -1;
-					break;
-	case DOUBLE :
-					break;
-	case DOUBLES :	return -1;
-					break;
-	case STRING :	return -1;
-					break;
-	case STRINGS :	return -1;
-					break;
+		String_append_printf(err_msg, Op_error_messages[MSG_BAD_OPERANDE_TYPE], "DOUBLE", _OpVarType_get_char_string(t));
+		return -1;
 	}
-	return ret;
+	return 0;
 }
 
 OpIsaOneOp OpGetLocalTime_isa = {
