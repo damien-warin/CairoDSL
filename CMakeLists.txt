@@ -61,12 +61,16 @@ add_library(CairoInterpreterLib
 	${LIB_SRC}
         ${BISON_Parser_OUTPUTS}
         ${FLEX_Lexer_OUTPUTS})
+set_target_properties(CairoInterpreterLib PROPERTIES
+    OUTPUT_NAME "cairodsl")
 
 add_executable(CairoInterpreter
 	${CPP_SOURCE}
     ${BISON_Parser_OUTPUTS}
     ${FLEX_Lexer_OUTPUTS}
 )
+set_target_properties(CairoInterpreter PROPERTIES
+    OUTPUT_NAME "cairodsl")
 
 set(testLink CairoInterpreterLib)
 
@@ -233,6 +237,8 @@ if( QTGUI)
 	    ${FLEX_Lexer_OUTPUTS}
 	    ${GENERATED_KEYWORDS_FILE}
 	)
+	set_target_properties(CairoDSLEditor PROPERTIES
+    OUTPUT_NAME "cairodsl-gui")
 	
 	set(TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/Gui/QtGui/translations/cairodsl.ts)
 	qt_add_translations(CairoDSLEditor TS_FILES ${TS_FILES})
@@ -253,7 +259,13 @@ if( QTGUI)
 	target_link_libraries(CairoDSLEditor PRIVATE LinkedLists)
 	target_link_libraries(CairoDSLEditor PRIVATE Strings)
 	target_sources(CairoDSLEditor PRIVATE ${logs_SOURCE_DIR}/src/log.c)
-	
+	qt_add_resources(CairoDSLEditor
+	    "resources"
+	    PREFIX "/"
+	    BASE "${CMAKE_CURRENT_SOURCE_DIR}/Gui/QtGui"
+	    FILES
+	        Gui/QtGui/icons/cairo.png
+	)
 	install(TARGETS CairoDSLEditor
   	RUNTIME DESTINATION bin
   	COMPONENT CairoDSLEditor
