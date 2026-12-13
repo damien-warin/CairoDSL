@@ -2369,7 +2369,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression NEQ expression
@@ -2378,7 +2378,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '<' expression
@@ -2387,7 +2387,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
     | expression LEQ expression
       {
@@ -2395,7 +2395,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '>' expression
@@ -2404,7 +2404,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
     | expression GEQ expression
       {
@@ -2412,7 +2412,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '+' expression
@@ -2421,7 +2421,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '-' expression
@@ -2430,7 +2430,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '*' expression
@@ -2439,7 +2439,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | expression '/' expression
@@ -2448,7 +2448,7 @@ expression:
       	$$ = (Op*)op;
       	Op2_set_operande1(op, $1);
       	Op2_set_operande2(op, $3);
-  		Op_set_source_pos($$, @2.first_line, @2.first_column, @2.last_line, @2.last_column);
+  		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       }
 
     | POWER '(' expression ',' expression ')'
