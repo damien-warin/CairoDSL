@@ -29,6 +29,7 @@ Le projet nécessite :
 - **CMake** et un compilateur C : compilation.
 
 La bibliothèque [log.c](https://github.com/rxi/log.c) est utilisée pour la gestion des journaux (logs).
+C Args (https://github.com/likle/cargs.git) est utilisée pour le parsing des arguments dans cairodsl.
 
 ### Installation sous Ubuntu / Debian
 

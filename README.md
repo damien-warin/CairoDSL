@@ -31,6 +31,7 @@ The project requires:
 - **CMake** and a C compiler: build tools.
 
 The [log.c](https://github.com/rxi/log.c) library is used for logging.
+C Args (https://github.com/likle/cargs.git) is usef for parsing args in cairodsl.
 
 ### Installing dependencies on Ubuntu / Debian
 
