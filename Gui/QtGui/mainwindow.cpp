@@ -904,6 +904,14 @@ void MainWindow::openFile() {
     QString filePath = QFileDialog::getOpenFileName(this, "Ouvrir un fichier", "", "Cairo Files (*.cairo);;Text Files (*.txt)");
     if (filePath.isEmpty()) return;
 
+    _openFilename(filePath);
+}
+
+void MainWindow::openFilename(QString filePath) {
+	_openFilename(filePath);
+}
+
+void MainWindow::_openFilename(QString filePath) {
     QFile file(filePath);
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&file);

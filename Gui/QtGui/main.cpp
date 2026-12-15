@@ -3,6 +3,9 @@
 #include "mainwindow.h"
 #include <QTranslator>
 #include <QLocale>
+#include <QCommandLineOption>
+#include <QCommandLineParser>
+#include <QCoreApplication>
 
 #include <OpProgram.h>
 
@@ -11,6 +14,9 @@ extern "C"
 #include <CanvaCtx.h>
 #include <OpCanva.h>
 #include <parser.tab.h>
+
+#define STRINGIFY(x) #x
+#define TOSTRING(x) STRINGIFY(x)
 }
 
 int main(int argc, char *argv[]) {
@@ -21,6 +27,7 @@ int main(int argc, char *argv[]) {
 	    );
 
     QApplication app(argc, argv);
+    QCoreApplication::setApplicationVersion(TOSTRING(VERSION));
 
     QTranslator translator;
 
@@ -41,9 +48,22 @@ int main(int argc, char *argv[]) {
 
     std::setlocale(LC_ALL, "C");//Rétablie la locale "C" globale pour le parsing "classique" des nombre à virgule.
 
+    QCommandLineParser parser;
+    //parser.setApplicationDescription(QStringLiteral("Exemple de parsing avec Qt"));
+    parser.addHelpOption();    // Ajoute -h / --help automatiquement
+    parser.addVersionOption(); // Ajoute -v / --version automatiquement
+    parser.addPositionalArgument(QStringLiteral("filename"), QStringLiteral("Input File"));
+    parser.process(app);
+
     MainWindow w;
     w.setWindowTitle("Cairo DSL Editor");
     w.show();
+    const QStringList args = parser.positionalArguments();
+    if (args.isEmpty() == false) {
+		const QString filename = args.first();
+
+		w.openFilename(filename);
+    }
 
     QIcon icon(":/icons/cairo.png");
 

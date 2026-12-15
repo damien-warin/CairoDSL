@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-
+#include <cargs.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <CanvaCtx.h>
@@ -18,7 +18,25 @@
 #include <unistd.h>
 #include <log.h>
 
+#define STRINGIFY(x) #x
+#define TOSTRING(x) STRINGIFY(x)
 
+static struct cag_option options[] = {
+    {
+        .identifier = 'v',
+        .access_letters = "v",
+        .access_name = "version",
+        .value_name = NULL,
+        .description = "Print the program version."
+    },
+    {
+        .identifier = 'h',
+        .access_letters = "h",
+        .access_name = "help",
+        .value_name = NULL,
+        .description = "Print this help."
+    }
+};
 
 
 CanvaCtx Canva;
@@ -70,10 +88,28 @@ int one_iter(void)
 
 #endif
 
-
 int main( int argc, char *argv[ ] )
 {
 	log_set_level(LOG_INFO);
+
+	cag_option_context context;
+	cag_option_init(&context, options, CAG_ARRAY_SIZE(options), argc, argv);
+
+	while (cag_option_fetch(&context)) {
+		switch (cag_option_get_identifier(&context)) {
+			case 'v':
+				printf("%s\n", TOSTRING(VERSION));
+				return EXIT_SUCCESS;
+			case 'h':
+				printf("Usage: %s [OPTIONS] < stdin\n\n", argv[0]);
+				cag_option_print(options, CAG_ARRAY_SIZE(options), stdout);
+				return EXIT_SUCCESS;
+			case '?':
+				cag_option_print_error(&context, stderr);
+				return EXIT_FAILURE;
+		}
+	}
+
 	size_t readed;
 	OpCanvaContext Ctx;
 	OpProgram Prog;

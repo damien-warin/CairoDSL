@@ -8,11 +8,16 @@
 # including commercial applications, and to alter it and redistribute it
 # freely.
 
-cmake_minimum_required(VERSION 3.4.0)
+cmake_minimum_required(VERSION 3.6)
 set (CMAKE_CXX_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 add_definitions(-D_POSIX_VER_64)
 add_definitions(-ggdb3)
+
+set(MAJOR 0)
+set(MINOR 9)
+set(RELEASE 0)
+add_definitions(-DVERSION=${MAJOR}.${MINOR}.${RELEASE})
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
@@ -132,6 +137,18 @@ target_sources(CairoInterpreterLib PRIVATE ${logs_SOURCE_DIR}/src/log.c)
 target_include_directories(CairoInterpreterLib PRIVATE ${logs_SOURCE_DIR}/src)
 target_sources(CairoInterpreter PRIVATE ${logs_SOURCE_DIR}/src/log.c)
 target_include_directories(CairoInterpreter PRIVATE ${logs_SOURCE_DIR}/src)
+
+FetchContent_Declare(
+    cargs
+    GIT_REPOSITORY https://github.com/likle/cargs.git
+    GIT_TAG master
+)
+if( UPDISTANT )
+	FetchContent_MakeAvailable(cargs)
+endif()
+
+target_link_libraries(CairoInterpreter PRIVATE cargs)
+target_include_directories(CairoInterpreter PRIVATE ${cargs_SOURCE_DIR}/src)
 
 find_package(Python3 REQUIRED)
 
@@ -296,24 +313,21 @@ endif()
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Damien Warin <damien.warin@gmail.com>")
 
-# --- Paquet 1 : app-un ---
-set(CPACK_DEBIAN_COMPONENT_COMP_UN_PACKAGE_NAME "CairoInterpreter")
-set(CPACK_DEBIAN_COMPONENT_COMP_UN_DESCRIPTION "Interpreter version of CairoDSL")
-# Optionnel : dépendances supplémentaires spécifiques au paquet 1
-# set(CPACK_DEBIAN_COMPONENT_COMP_UN_DEPENDS "curl")
+# Paquet interpréteur
+set(CPACK_DEBIAN_CAIROINTERPRETER_PACKAGE_NAME "cairodsl")
+set(CPACK_DEBIAN_CAIROINTERPRETER_DESCRIPTION "Interpreter version of CairoDSL")
+set(CPACK_DEBIAN_CAIROINTERPRETER_FILE_NAME "DEB-DEFAULT")
 
-if( QTGUI)
-	# --- Paquet 2 : app-deux ---
-	set(CPACK_DEBIAN_COMPONENT_COMP_DEUX_PACKAGE_NAME "CairoDSLEditor")
-	set(CPACK_DEBIAN_COMPONENT_COMP_DEUX_DESCRIPTION "Qt GUI Version of CairoDSL")
-	# Optionnel : dépendances supplémentaires spécifiques au paquet 2
-	# set(CPACK_DEBIAN_COMPONENT_COMP_DEUX_DEPENDS "jq")
-
+if(QTGUI)
+    # Paquet interface graphique
+    set(CPACK_DEBIAN_CAIRODSLEDITOR_PACKAGE_NAME "cairodsl-gui")
+    set(CPACK_DEBIAN_CAIRODSLEDITOR_DESCRIPTION "Qt GUI Version of CairoDSL")
+    set(CPACK_DEBIAN_CAIRODSLEDITOR_FILE_NAME "DEB-DEFAULT")
 endif()
 
-set(CPACK_PACKAGE_VERSION_MAJOR "0")
-set(CPACK_PACKAGE_VERSION_MINOR "9")
-set(CPACK_PACKAGE_VERSION_PATCH "0")
+set(CPACK_PACKAGE_VERSION_MAJOR ${MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${RELEASE})
 
 # Optionnel : révision du paquet Debian (ex. 1 pour le premier empaquetage de cette version)
 set(CPACK_DEBIAN_PACKAGE_RELEASE "1")

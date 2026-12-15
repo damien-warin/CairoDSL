@@ -24,6 +24,7 @@ class MainWindow : public QMainWindow {
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+    void openFilename(QString filePath);
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -31,6 +32,7 @@ protected:
 
 private slots:
     void openFile();
+    void _openFilename(QString filePath);
     void saveSource();
     void saveSourceAs();
     void processCode();
