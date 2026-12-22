@@ -186,12 +186,12 @@ int yycolumn = 1;
 
 [a-zA-Z_][a-zA-Z0-9_]* {
     yylval.string = strdup(yytext);
-    return WIDENTIFIER;
+    return IDENTIFIER;
 }
 
-\$?[a-zA-Z_][a-zA-Z0-9_]* {
+\$[a-zA-Z_][a-zA-Z0-9_]* {
     yylval.string = strdup(yytext);
-    return RIDENTIFIER;
+    return SYSIDENTIFIER;
 }
 
 \"[^\"]*\"  {
