@@ -55,6 +55,12 @@ typedef struct op_variable
 	size_t number_of_elements;
 }OpVariable;
 
+typedef struct op_sys_variable
+{
+	String name;
+	double value;
+}OpSysVariable;
+
 typedef enum op_running_state
 {
 	Init,

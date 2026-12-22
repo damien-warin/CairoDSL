@@ -240,6 +240,13 @@ void MainWindow::refreshDynamicSymbols(QString *given_in, bool static_rules) {
                 }
             }
 
+			for (const QString &rawKw : getCairoSystemSymbols()) {
+				QString cleanKw = "$"+rawKw;
+				if (!cleanKw.isEmpty()) {
+					allCompletions << cleanKw;
+				}
+			}
+
             // 2. Ajouter les modules détectés
             for (const QString &mod : modules) {
                 QString cleanMod = mod.trimmed();
@@ -616,6 +623,7 @@ void MainWindow::setupCompleter() {
     completer->setWidget(editor);
     completer->setCompletionMode(QCompleter::PopupCompletion);
     completer->setCaseSensitivity(Qt::CaseInsensitive);
+    completer->setFilterMode(Qt::MatchStartsWith);
     completer->installEventFilter(this);
     completer->popup()->installEventFilter(this);
 
@@ -806,6 +814,24 @@ void MainWindow::insertCompletion(const QString &completion) {
     editor->setTextCursor(tc);
 }*/
 
+QString prefixUnderCursor(QTextDocument *doc, int pos) {
+    int start = pos;
+    while (start > 0) {
+        QChar ch = doc->characterAt(start - 1);
+        if (ch.isLetterOrNumber() || ch == QLatin1Char('_') || ch == QLatin1Char('$')) {
+            --start;
+        } else {
+            break;
+        }
+    }
+    QTextCursor tc(doc);
+    tc.setPosition(start);
+    tc.setPosition(pos, QTextCursor::KeepAnchor);
+    return tc.selectedText();
+}
+
+
+
 void MainWindow::insertCompletion(const QString &/*completionIgnored*/) {
     // 1. Récupérer la vue (la popup) du completer
     QAbstractItemView *popup = completer->popup();
@@ -828,7 +854,19 @@ void MainWindow::insertCompletion(const QString &/*completionIgnored*/) {
     QTextCursor tc = editor->textCursor();
 
     // Sélectionne le mot en cours de frappe pour le remplacer
+    if(editor->document()->characterAt(tc.selectionStart()) == QLatin1Char('$'))
+    	tc.setPosition(tc.selectionStart() + 1, QTextCursor::MoveAnchor);
     tc.select(QTextCursor::WordUnderCursor);
+    int start = tc.selectionStart();
+    if(start > 0)
+    {
+    	if(editor->document()->characterAt(start - 1) == QLatin1Char('$'))
+		{
+			int end = tc.selectionEnd();
+			tc.setPosition(end, QTextCursor::MoveAnchor);
+			tc.setPosition(start - 1, QTextCursor::KeepAnchor);
+		}
+    }
     tc.insertText(fullTextToInsert);
 
     // --- 5. Positionnement intelligent du curseur à l'intérieur des parenthèses ---
@@ -904,8 +942,14 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 			bool isShortcut = ((keyEvent->modifiers() & Qt::ControlModifier) && keyEvent->key() == Qt::Key_Space);
 
 			if (isShortcut) {
-				QString prefix = textUnderCursor();
-				completer->setCompletionPrefix(prefix);
+			    const QString prefix = prefixUnderCursor(editor->document(), editor->textCursor().position());
+			    if (prefix.size() < 1 || (!prefix.startsWith(QLatin1Char('$')) && prefix.size() < 2)) {
+			        completer->popup()->hide();
+			    }
+			    else if (prefix != completer->completionPrefix()) {
+			        completer->setCompletionPrefix(prefix);
+			        completer->popup()->setCurrentIndex(completer->completionModel()->index(0, 0));
+			    }
 
 				QRect cr = editor->cursorRect();
 				cr.setWidth(completer->popup()->sizeHintForColumn(0) + completer->popup()->verticalScrollBar()->sizeHint().width());

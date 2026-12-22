@@ -505,6 +505,45 @@ int OpVariable_append_string(OpVariable *self, const char *v)
 	return 0;
 }
 
+void OpSysVariable_init(OpSysVariable *self, const char *name, double v)
+{
+	String_init(&self->name);
+	String_set_char_string(&self->name, name);
+	self->value = v;
+}
+
+OpSysVariable *OpSysVariable_new(const char *name, double v)
+{
+	OpSysVariable *self = malloc(sizeof(OpSysVariable));
+	if(self != NULL)
+		OpSysVariable_init(self, name, v);
+	return self;
+}
+
+void OpSysVariable_terminate(OpSysVariable *self)
+{
+	String_finalize(&self->name);
+}
+
+void OpSysVariable_free(OpSysVariable *self)
+{
+	if(self != NULL)
+	{
+		OpSysVariable_terminate(self);
+		free(self);
+	}
+}
+
+String *OpSysVariable_get_name(OpSysVariable *self)
+{
+	return &self->name;
+}
+
+double OpSysVariable_get_value(OpSysVariable *self)
+{
+	return self->value;
+}
+
 bool double_eq(double a, double b)
 {
     double diff = fabs(a - b);

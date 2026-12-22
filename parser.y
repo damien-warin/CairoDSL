@@ -62,7 +62,8 @@ Op *root;
 %lex-param { OpParser *p }
 
 %token <number> NUMBER
-%token <string> IDENTIFIER
+%token <string> WIDENTIFIER
+%token <string> RIDENTIFIER
 %token <string> TEXTCONTENT
 
 %token NEWPATH
@@ -251,13 +252,13 @@ call_args:
 ;
 
 def_args:
-	IDENTIFIER
+	RIDENTIFIER
 	{
 		LinkedList *list = LinkedList_new();
 		LinkedList_append(list, $1);
 		$$ = list;
 	}
-	| def_args ',' IDENTIFIER
+	| def_args ',' RIDENTIFIER
 	{
 		LinkedList_append($$, $3);
 	}
@@ -310,7 +311,7 @@ statements:
 
 statement:
 
-      IDENTIFIER '=' expression ';'
+      WIDENTIFIER '=' expression ';'
       {
       		size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $1);
       		OpSetVariable *op = (OpSetVariable*)OpSetVariable_new() ;
@@ -320,7 +321,7 @@ statement:
       		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
       		free($1);
       }
-      | IDENTIFIER '[' expression ']' '=' expression ';'
+      | WIDENTIFIER '[' expression ']' '=' expression ';'
       {
       		size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $1);
       		OpSetVariable *op = (OpSetVariable*)OpSetVariable_new() ;
@@ -331,7 +332,7 @@ statement:
       		Op_set_source_pos($$, @1.first_line, @1.first_column, @6.last_line, @6.last_column);
       		free($1);
       }
-      | IDENTIFIER '(' call_args ')' ';'
+      | WIDENTIFIER '(' call_args ')' ';'
       {
       		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -401,7 +402,7 @@ statement:
       		
       }
       
-      | IDENTIFIER '(' ')' ';'
+      | WIDENTIFIER '(' ')' ';'
       {
     		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -479,7 +480,7 @@ statement:
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
       
-      | IDENTIFIER '(' call_args ')' block
+      | WIDENTIFIER '(' call_args ')' block
       {
     		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -550,7 +551,7 @@ statement:
   			log_trace("CALL MODULE WITH BLOCK\n");
       }
       
-      | IDENTIFIER '(' ')' block
+      | WIDENTIFIER '(' ')' block
       {
     		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -615,7 +616,7 @@ statement:
   			log_trace("CALL MODULE WITH BLOCK\n");
       }
       
-      | DEFMODULE IDENTIFIER '(' def_args ')'
+      | DEFMODULE WIDENTIFIER '(' def_args ')'
       {
 		  	if(OpParser_get_inside_module(p) > 0)
 			{
@@ -667,7 +668,7 @@ statement:
       		$$ = (Op*)NULL;
       }
       
-      | DEFMODULE IDENTIFIER '(' ')'
+      | DEFMODULE WIDENTIFIER '(' ')'
       {
 		  	if(OpParser_get_inside_module(p) > 0)
 			{
@@ -710,7 +711,7 @@ statement:
       		$$ = (Op*)NULL;
       }
       
-      | DEFFUNC IDENTIFIER '(' def_args ')'
+      | DEFFUNC WIDENTIFIER '(' def_args ')'
       {
 		  	if(OpParser_get_inside_module(p) > 0)
 			{
@@ -762,7 +763,7 @@ statement:
       		$$ = (Op*)NULL;
       }
       
-      | DEFFUNC IDENTIFIER '(' ')'
+      | DEFFUNC WIDENTIFIER '(' ')'
       {
 		  	if(OpParser_get_inside_module(p) > 0)
 			{
@@ -838,7 +839,7 @@ statement:
       		Op_set_source_pos($$, @1.first_line, @1.first_column, @4.last_line, @4.last_column);
       }
 
-      | UNSET '(' IDENTIFIER ')' ';'
+      | UNSET '(' WIDENTIFIER ')' ';'
       {
       		size_t var_num = OpContext_get_variable_number(OpProgram_get_context(OpParser_get_program(p)), $3);
       		OpSetVariable *op = (OpSetVariable*)OpSetVariable_new() ;
@@ -936,7 +937,7 @@ statement:
     	OpIf_set_false_branch(op, $7);
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @7.last_line, @7.last_column);
     }
-    | FORLOOP '(' IDENTIFIER '=' '[' expression ':' expression ':' expression ']' ')'
+    | FORLOOP '(' WIDENTIFIER '=' '[' expression ':' expression ':' expression ']' ')'
     {
       	OpParser_set_inside_loop(p);
     } block
@@ -953,7 +954,7 @@ statement:
       	OpParser_unset_inside_loop(p);
   		free($3);
     }
-    | FORLOOP '(' IDENTIFIER '=' '[' expression ':' expression ']' ')' 
+    | FORLOOP '(' WIDENTIFIER '=' '[' expression ':' expression ']' ')' 
     {
       	OpParser_set_inside_loop(p);
     } block
@@ -973,7 +974,7 @@ statement:
     {
       	OpParser_set_inside_loop(p);
     }
-      '(' IDENTIFIER IN expression ')' block
+      '(' WIDENTIFIER IN expression ')' block
     {
     	size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $4);
     	OpForEach *op = (OpForEach*)OpForEach_new();
@@ -2030,7 +2031,7 @@ expression:
       }
       
       
-      | IDENTIFIER '(' call_args ')'
+      | WIDENTIFIER '(' call_args ')'
       {
     		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -2098,7 +2099,7 @@ expression:
       		
       }
       
-      | IDENTIFIER '(' ')'
+      | WIDENTIFIER '(' ')'
       {
       		if(OpParser_get_inside_module(p) > 0)
       		{
@@ -2357,17 +2358,42 @@ expression:
   		Op_set_source_pos($$, @1.first_line, @1.first_column, @3.last_line, @3.last_column);
 	  }
 
-    | IDENTIFIER
+    | RIDENTIFIER
       {
-  		size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $1);
-      	OpGetVariable *op = (OpGetVariable*)OpGetVariable_new();
-      	$$ = (Op*)op;
-      	OpGetVariable_set_variable_number(op, var_num);
-  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      	if($1[0] == '$')//SysVar
+      	{
+      		double v;
+      		if(OpProgram_get_sysvariable_value(OpParser_get_program(p), $1, &v) == 0)
+      		{
+		      	OpGetValue *op = (OpGetValue*)OpGetValue_new();
+		      	$$ = (Op*)op;
+		      	OpGetValue_set_value(op, v);
+		  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+      		}
+      		else
+      		{
+      			$$ = (Op*)NULL;
+      			String s;
+      			String_init(&s);
+      			String_append_printf(&s, "SysVar '%s' not found", $1);
+      			yyerror(root, p, String_get_char_string(&s));
+      			String_finalize(&s);
+      			free($1);
+      			YYERROR;
+      		}
+      	}
+      	else
+      	{
+	  		size_t var_num = OpContext_get_variable_number(OpParser_get_current_context(p), $1);
+	      	OpGetVariable *op = (OpGetVariable*)OpGetVariable_new();
+	      	$$ = (Op*)op;
+	      	OpGetVariable_set_variable_number(op, var_num);
+	  		Op_set_source_pos($$, @1.first_line, @1.first_column, @1.last_line, @1.last_column);
+  		}
   		free($1);
       }
 
-    | IDENTIFIER '[' expression ']'
+    | WIDENTIFIER '[' expression ']'
       {
     	Op2 *op = (Op2*)OpCrochets_new();
       	$$ = (Op*)op;

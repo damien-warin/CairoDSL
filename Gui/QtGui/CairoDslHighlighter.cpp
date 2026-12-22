@@ -36,6 +36,16 @@ CairoDslHighlighter::CairoDslHighlighter(QTextDocument *parent)
         staticRules.append(rule);
     }
 
+    sysvarFormat.setForeground(QColor("#298658"));
+    sysvarFormat.setFontWeight(QFont::Bold);
+
+    QStringList sysvarPatterns = getCairoSystemSymbols();
+    for (const QString &pattern : sysvarPatterns) {
+        rule.pattern = QRegularExpression("\\$\\b" + pattern + "\\b", QRegularExpression::CaseInsensitiveOption);
+        rule.format = sysvarFormat;
+        staticRules.append(rule);
+    }
+
     // 2. Format pour les nombres
     numberFormat.setForeground(QColor("#098658")); // Vert
     rule.pattern = QRegularExpression("\\b\\d+(\\.\\d+)?\\b");

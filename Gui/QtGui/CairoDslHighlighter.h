@@ -42,6 +42,7 @@ private:
 
     // Formats de style
     QTextCharFormat keywordFormat;
+    QTextCharFormat sysvarFormat;
     QTextCharFormat functionFormat;
     QTextCharFormat commentFormat;
     QTextCharFormat numberFormat;

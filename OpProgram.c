@@ -32,6 +32,45 @@ extern int yycolumn;
 extern int yylineno;
 
 
+void OpProgram_setup_sysvariables(OpProgram *self)
+{
+	OpProgram_add_sysvariable_by_name_value(self, "$text_x_bearing", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$text_y_bearing", 1.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$text_width", 2.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$text_height", 3.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$text_x_advance", 4.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$text_y_advance", 5.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$font_ascent", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$font_descent", 1.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$font_height", 2.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$font_max_x_advance", 3.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$font_max_y_advance", 4.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$path_x1", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$path_y1", 1.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$path_x2", 2.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$path_y2", 3.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_sec", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_min", 1.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_hour", 2.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_mday", 3.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_mon", 4.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_year", 5.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_wday", 6.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_yday", 7.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$tm_isdst", 8.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$output_width", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$output_height", 1.0);
+}
+
+
+
+void OpProgram_add_sysvariable_by_name_value(OpProgram *self, const char *name, double value)
+{
+	OpSysVariable *var = OpSysVariable_new(name, value);
+	OpProgram_add_sysvariable(self, var);
+}
+
+
 OpProgram *OpProgram_new(void)
 {
 	OpProgram *self = malloc(sizeof(OpProgram));
@@ -50,6 +89,8 @@ void OpProgram_init(OpProgram *self)
 	self->number_of_imports = 0;
 	self->root = NULL;
 	self->ctx = NULL;
+	self->sysvariables = NULL;
+	self->number_of_sysvariables = 0;
 	LinkedList_init(&self->messages);
 }
 
@@ -99,6 +140,21 @@ void OpProgram_terminate(OpProgram *self)
 			self->imports = NULL;
 		}
 	}
+	if(self->number_of_sysvariables > 0)
+	{
+		if(self->sysvariables != NULL)
+		{
+			int i;
+			for(i = 0; i < self->number_of_sysvariables; i++)
+			{
+				if(self->sysvariables[i] != NULL)
+					OpSysVariable_free(self->sysvariables[i]);
+			}
+			free(self->sysvariables);
+			self->sysvariables = NULL;
+		}
+	}
+	self->number_of_sysvariables = 0;
 	LinkedList_do_to_all(&self->messages, (void(*)(void*,void*))OpMessage_free, NULL);
 	LinkedList_finalize(&self->messages);
 }
@@ -282,6 +338,49 @@ OpImport *OpProgram_get_import(OpProgram *self, size_t num)
 OpContext *OpProgram_get_context(OpProgram *self)
 {
 	return self->ctx;
+}
+
+void OpProgram_add_sysvariable(OpProgram *self, OpSysVariable *v)
+{
+	if(OpProgram_check_sysvariable_number(self, String_get_char_string(OpSysVariable_get_name(v))) != -1)
+		return;
+	self->number_of_sysvariables++;
+	self->sysvariables = realloc(self->sysvariables, sizeof(OpSysVariable*) * self->number_of_sysvariables);
+	self->sysvariables[self->number_of_sysvariables - 1] = v;
+}
+
+ssize_t OpProgram_check_sysvariable_number(OpProgram *self, const char *name)
+{
+	if(self->number_of_sysvariables > 0)
+	{
+		size_t i;
+		int found = 0;
+		for(i = 0; i < self->number_of_sysvariables; i++)
+		{
+			OpSysVariable *m = self->sysvariables[i];
+			if(String_case_compare_with_char_string(OpSysVariable_get_name(m), name) == 0)
+			{
+				found = 1;
+				return (ssize_t)i;
+			}
+		}
+	}
+	return -1;
+}
+
+int OpProgram_get_sysvariable_value(OpProgram *self, const char *name, double *value)
+{
+	ssize_t i;
+	if(name == NULL || value == NULL)
+		return -1;
+	i = OpProgram_check_sysvariable_number(self, name);
+	if(i >= 0)
+	{
+		OpSysVariable *v = self->sysvariables[i];
+		*value = OpSysVariable_get_value(v);
+		return 0;
+	}
+	return -1;
 }
 
 void OpProgram_add_message(OpProgram *self, OpMessage *msg)

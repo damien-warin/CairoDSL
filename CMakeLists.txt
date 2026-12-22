@@ -237,11 +237,12 @@ if( QTGUI)
 	set(BISON_XML_FILE "${CMAKE_CURRENT_SOURCE_DIR}/parser.xml")
 	set(BISON_FILE "${CMAKE_CURRENT_SOURCE_DIR}/parser.tab.c")
 	set(SCRIPT_FILE "${CMAKE_CURRENT_SOURCE_DIR}/extract_keywords.py")
+	set(EXTRA_FILE "${CMAKE_CURRENT_SOURCE_DIR}/Gui/QtGui/extra.json")
 	
 	add_custom_command(
 	    OUTPUT ${GENERATED_KEYWORDS_FILE}
-	    DEPENDS ${LEXER_FILE} ${SCRIPT_FILE} ${BISON_FILE}
-	    COMMAND Python3::Interpreter ${SCRIPT_FILE} ${LEXER_FILE} ${BISON_XML_FILE} ${GENERATED_KEYWORDS_FILE}
+	    DEPENDS ${LEXER_FILE} ${SCRIPT_FILE} ${BISON_FILE} ${EXTRA_FILE}
+	    COMMAND Python3::Interpreter ${SCRIPT_FILE} --extra ${EXTRA_FILE} ${LEXER_FILE} ${BISON_XML_FILE} ${GENERATED_KEYWORDS_FILE}
 	    COMMENT "Génération automatique des mots-clés Cairo DSL depuis lexer.l"
 	)
 	

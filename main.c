@@ -127,6 +127,7 @@ int main( int argc, char *argv[ ] )
 	OpProgram Prog;
 	OpCanvaContext_init(&Ctx);
 	OpProgram_init(&Prog);
+	OpProgram_setup_sysvariables(&Prog);
 	OpParser Parser;
 	OpParser_init(&Parser);
 	OpProgram_set_context(&Prog, (OpContext*)&Ctx);

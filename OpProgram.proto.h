@@ -1,4 +1,6 @@
 /* /home/damien/dev/cairo/OpProgram.c */
+void OpProgram_setup_sysvariables(OpProgram *self);
+void OpProgram_add_sysvariable_by_name_value(OpProgram *self, const char *name, double value);
 OpProgram *OpProgram_new(void);
 void OpProgram_init(OpProgram *self);
 void OpProgram_terminate(OpProgram *self);
@@ -16,6 +18,9 @@ OpModule *OpProgram_get_function(OpProgram *self, size_t num);
 size_t OpProgram_add_import(OpProgram *self, OpImport *import);
 OpImport *OpProgram_get_import(OpProgram *self, size_t num);
 OpContext *OpProgram_get_context(OpProgram *self);
+void OpProgram_add_sysvariable(OpProgram *self, OpSysVariable *v);
+ssize_t OpProgram_check_sysvariable_number(OpProgram *self, const char *name);
+int OpProgram_get_sysvariable_value(OpProgram *self, const char *name, double *value);
 void OpProgram_add_message(OpProgram *self, OpMessage *msg);
 void OpProgram_export_to_xml(OpProgram *self, String *xml, _Bool with_output);
 LinkedListIterator *OpProgram_get_messages(OpProgram *self);

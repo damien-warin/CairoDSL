@@ -48,6 +48,7 @@ int cairo_parse(String *buffer, String *prefix, String *out, QList<struct Messag
 	OpProgram Prog;
 	OpCanvaContext_init(&Ctx);
 	OpProgram_init(&Prog);
+	OpProgram_setup_sysvariables(&Prog);
 	OpParser Parser;
 	OpParser_init(&Parser);
 	OpParser_set_filename_prefix(&Parser, prefix);

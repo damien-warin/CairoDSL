@@ -44,6 +44,8 @@ typedef struct op_program
 	size_t number_of_functions;
 	OpImport **imports;
 	size_t number_of_imports;
+	OpSysVariable **sysvariables;
+	size_t number_of_sysvariables;
 	LinkedList messages;
 }OpProgram;
 
