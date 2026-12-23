@@ -830,7 +830,39 @@ QString prefixUnderCursor(QTextDocument *doc, int pos) {
     return tc.selectedText();
 }
 
+QTextCursor getCompletionCursor(QPlainTextEdit *textEdit) {
+    QTextCursor cursor = textEdit->textCursor();
+    QTextDocument *doc = textEdit->document();
+    int pos = cursor.position();
+    int docLength = doc->characterCount() - 1;
 
+    auto isWordChar = [](QChar c) {
+        return c.isLetterOrNumber() || c == QLatin1Char('_');
+    };
+
+    int start = pos;
+    while (start > 0 && isWordChar(doc->characterAt(start - 1))) {
+        start--;
+    }
+
+    // Inclut le '$' uniquement s'il précède le mot (ex: $var|)
+    if (start > 0 && doc->characterAt(start - 1) == QLatin1Char('$')) {
+        start--;
+    }
+
+    int end = pos;
+    // Gère le cas où le curseur est placé juste devant le '$' (ex: |$var)
+    if (end < docLength && doc->characterAt(end) == QLatin1Char('$')) {
+        end++;
+    }
+    while (end < docLength && isWordChar(doc->characterAt(end))) {
+        end++;
+    }
+
+    cursor.setPosition(start);
+    cursor.setPosition(end, QTextCursor::KeepAnchor);
+    return cursor;
+}
 
 void MainWindow::insertCompletion(const QString &/*completionIgnored*/) {
     // 1. Récupérer la vue (la popup) du completer
@@ -851,22 +883,8 @@ void MainWindow::insertCompletion(const QString &/*completionIgnored*/) {
     QString fullTextToInsert = idx.data(Qt::DisplayRole).toString();
 
     // --- 4. Insertion dans le texte ---
-    QTextCursor tc = editor->textCursor();
+    QTextCursor tc = getCompletionCursor(editor);
 
-    // Sélectionne le mot en cours de frappe pour le remplacer
-    if(editor->document()->characterAt(tc.selectionStart()) == QLatin1Char('$'))
-    	tc.setPosition(tc.selectionStart() + 1, QTextCursor::MoveAnchor);
-    tc.select(QTextCursor::WordUnderCursor);
-    int start = tc.selectionStart();
-    if(start > 0)
-    {
-    	if(editor->document()->characterAt(start - 1) == QLatin1Char('$'))
-		{
-			int end = tc.selectionEnd();
-			tc.setPosition(end, QTextCursor::MoveAnchor);
-			tc.setPosition(start - 1, QTextCursor::KeepAnchor);
-		}
-    }
     tc.insertText(fullTextToInsert);
 
     // --- 5. Positionnement intelligent du curseur à l'intérieur des parenthèses ---
