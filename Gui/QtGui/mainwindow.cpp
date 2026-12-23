@@ -981,7 +981,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
 }
 
 void MainWindow::openFile() {
-    QString filePath = QFileDialog::getOpenFileName(this, "Ouvrir un fichier", "", "Cairo Files (*.cairo);;Text Files (*.txt)");
+    QString filePath = QFileDialog::getOpenFileName(this, tr("Open file"), "", "Cairo Files (*.cairo);;Text Files (*.txt)");
     if (filePath.isEmpty()) return;
 
     _openFilename(filePath);
@@ -1017,14 +1017,14 @@ void MainWindow::_openFilename(QString filePath) {
         filenameLabel->setText(QFileInfo(filePath).fileName());
         clearOutput();
     } else {
-        addLocalMessage(Error, "Impossible de lire le fichier.");
+        addLocalMessage(Error, tr("Impossible to read file."));
     }
 }
 
 void MainWindow::saveSource() {
     QString filePath = currentFilePath;
     if (filePath.isEmpty()) {
-        filePath = QFileDialog::getSaveFileName(this, "Enregistrer sous", "untitled.cairo", "Cairo Files (*.cairo)");
+        filePath = QFileDialog::getSaveFileName(this, tr("Save As"), "untitled.cairo", "Cairo Files (*.cairo)");
         if (filePath.isEmpty()) return;
     }
 
@@ -1037,12 +1037,12 @@ void MainWindow::saveSource() {
         currentFilePath = filePath;
         filenameLabel->setText(QFileInfo(filePath).fileName());
     } else {
-        addLocalMessage(Error, "Impossible d'enregistrer le fichier.");
+        addLocalMessage(Error, "Impossible to save the file.");
     }
 }
 
 void MainWindow::saveSourceAs() {
-	QString filePath = QFileDialog::getSaveFileName(this, "Enregistrer sous", "untitled.cairo", "Cairo Files (*.cairo)");
+	QString filePath = QFileDialog::getSaveFileName(this, tr("Save As"), "untitled.cairo", "Cairo Files (*.cairo)");
 	if (filePath.isEmpty()) return;
 
     QFile file(filePath);
@@ -1054,7 +1054,7 @@ void MainWindow::saveSourceAs() {
         currentFilePath = filePath;
         filenameLabel->setText(QFileInfo(filePath).fileName());
     } else {
-        addLocalMessage(Error, "Impossible d'enregistrer le fichier.");
+        addLocalMessage(Error, "Impossible to save the file.");
     }
 }
 
@@ -1062,7 +1062,7 @@ void MainWindow::saveSourceAs() {
 void MainWindow::processCode() {
     clearMessages();
     clearOutput();
-    addLocalMessage(Run, "Traitement en cours par la bibliothèque C++...");
+    addLocalMessage(Run, tr("Processing code"));
 
     applyEnvironmentProfile();
 
@@ -1098,19 +1098,6 @@ void MainWindow::displayOutputSvg(const QByteArray &svgData) {
 
 	QImage image = renderSVGWithLibrsvg(svgData, width, height);
 
-    /*QSvgRenderer renderer(svgData);
-    if (!renderer.isValid()) {
-        addLocalMessage(ParseError, "Le contenu SVG est invalide.");
-        return;
-    }
-
-    QImage img(width, height, QImage::Format_ARGB32);
-    img.fill(Qt::white);
-    QPainter painter(&img);
-    renderer.render(&painter);
-
-    outputDisplay->setPixmap(QPixmap::fromImage(img));*/
-
     outputDisplay->setPixmap(QPixmap::fromImage(image));
     currentOutputData = svgData;
     currentOutputType = "svg";
@@ -1120,7 +1107,7 @@ void MainWindow::displayOutputSvg(const QByteArray &svgData) {
 void MainWindow::displayOutputPng(const QByteArray &pngData) {
     QPixmap pixmap;
     if (!pixmap.loadFromData(pngData, "PNG")) {
-        addLocalMessage(Error, "Impossible de lire le rendu PNG.");
+        addLocalMessage(Error, tr("Impossible to read PNG output."));
         saveOutputBtn->setEnabled(false);
         return;
     }
@@ -1139,7 +1126,7 @@ void MainWindow::saveOutput() {
     if (defaultName.isEmpty()) defaultName = "output";
     defaultName += "." + currentOutputType;
 
-    QString filePath = QFileDialog::getSaveFileName(this, "Enregistrer le résultat", defaultName, filter);
+    QString filePath = QFileDialog::getSaveFileName(this, tr("Save the output"), defaultName, filter);
     if (filePath.isEmpty()) return;
 
     QFile file(filePath);
@@ -1174,7 +1161,7 @@ void MainWindow::addMessage(const MessageItem &msg) {
     }
     if (msg.firstLine != -1) {
         if (msg.lastLine == -1) {
-            posStr += QString("ligne %1:%2").arg(msg.firstLine).arg(msg.firstColumn);
+            posStr += QString(tr("line")+" %1:%2").arg(msg.firstLine).arg(msg.firstColumn);
         } else {
             posStr += QString("L%1:%2 → L%3:%4").arg(msg.firstLine).arg(msg.firstColumn).arg(msg.lastLine).arg(msg.lastColumn);
         }
@@ -1435,8 +1422,8 @@ void MainWindow::addEnvironmentProfile()
     bool ok = false;
 
     QInputDialog dialog(this);
-    dialog.setWindowTitle("Nouveau profil");
-    dialog.setLabelText("Nom du profil :");
+    dialog.setWindowTitle(tr("New profile"));
+    dialog.setLabelText(tr("Profile name :"));
     dialog.setInputMode(QInputDialog::TextInput);
     dialog.setStyleSheet(
         "QInputDialog {"
@@ -1466,15 +1453,15 @@ void MainWindow::addEnvironmentProfile()
 
     if (name.contains('/') || name.contains('\\')) {
         QMessageBox::warning(
-            this, "Nom invalide",
-            "Le nom du profil ne doit pas contenir de séparateur.");
+            this, tr("Invalid name"),
+            tr("Profile name can't contain separator."));
         return;
     }
 
     if (environmentProfileCombo->findText(name) >= 0) {
         QMessageBox::warning(
-            this, "Profil existant",
-            "Un profil porte déjà ce nom.");
+            this, tr("Existing profile"),
+            tr("Another profile with this name already exist."));
         return;
     }
 
@@ -1497,16 +1484,16 @@ void MainWindow::deleteEnvironmentProfile()
 {
     if (environmentProfileCombo->count() <= 1) {
         QMessageBox::information(
-            this, "Suppression impossible",
-            "Il faut conserver au moins un profil.");
+            this, tr("Impossible to delete"),
+            tr("There must at least exist one profile"));
         return;
     }
 
     QString name = currentEnvironmentProfile;
 
     auto answer = QMessageBox::question(
-        this, "Supprimer le profil",
-        QString("Supprimer le profil « %1 » ?").arg(name));
+        this, tr("Delete Profile"),
+        QString(tr("Delete profile")+" « %1 » ?").arg(name));
 
     if (answer != QMessageBox::Yes)
         return;
