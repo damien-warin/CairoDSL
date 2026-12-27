@@ -64,15 +64,12 @@ int cairo_parse(String *buffer, String *prefix, String *out, QList<struct Messag
 
 	if(OpParser_parse(&Parser, buffer) == 0)
 	{
-		int w, h;
 
 		OpProgram_prerun(&Prog);
 
 
-		w = OpCanvaContext_get_width(&Ctx);
-		h = OpCanvaContext_get_height(&Ctx);
-		*width = (w != 0 ? w : 640);
-		*height = (h != 0 ? h : 480);
+		*width = OpCanvaContext_get_width(&Ctx);
+		*height = OpCanvaContext_get_height(&Ctx);
 
 		CanvaCtxOutputMode output_mode = OpCanvaContext_get_output_mode(&Ctx);
 
