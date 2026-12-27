@@ -70,6 +70,7 @@ private slots:
     void refreshDynamicSymbolsConnect();
 
 private:
+    bool _writeSourceFile(const QString &filePath);
     void setupUi();
     void applyDarkStyle();
     void scanFileAndIncludes(const QString &, QSet<QString> &, QSet<QString> &, QSet<QString> &);

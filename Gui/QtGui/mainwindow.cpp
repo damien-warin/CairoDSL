@@ -980,8 +980,23 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
     return QMainWindow::eventFilter(watched, event);
 }
 
+static QString openFileDialogNeutral(QWidget *parent, const QString &title, const QString &filter) {
+    QFileDialog dlg(parent, title, QString(), filter);
+    dlg.setFileMode(QFileDialog::ExistingFile);
+    // Tente de neutraliser les règles trop agressives héritées de MainWindow
+    dlg.setStyleSheet("QWidget { background-color: palette(window); color: palette(window-text); }");
+    if (dlg.exec() == QDialog::Accepted) {
+        return dlg.selectedFiles().value(0);
+    }
+    return {};
+}
+
 void MainWindow::openFile() {
-    QString filePath = QFileDialog::getOpenFileName(this, tr("Open file"), "", "Cairo Files (*.cairo);;Text Files (*.txt)");
+    const QString filePath = openFileDialogNeutral(
+        this,
+        tr("Open file"),
+        tr("Cairo Files (*.cairo);;Text Files (*.txt)")
+    );
     if (filePath.isEmpty()) return;
 
     _openFilename(filePath);
@@ -1021,41 +1036,90 @@ void MainWindow::_openFilename(QString filePath) {
     }
 }
 
+namespace {
+
+QString execNeutralFileDialog(
+    QWidget *parent,
+    QFileDialog::AcceptMode acceptMode,
+    QFileDialog::FileMode fileMode,
+    const QString &title,
+    const QString &initialPath,
+    const QString &filter,
+    const QString &defaultSuffix = {})
+{
+    QFileDialog dlg(parent, title, initialPath, filter);
+    dlg.setAcceptMode(acceptMode);
+    dlg.setFileMode(fileMode);
+    dlg.setOption(QFileDialog::DontUseNativeDialog, false);
+
+    if (!defaultSuffix.isEmpty()) {
+        dlg.setDefaultSuffix(defaultSuffix);
+    }
+
+    // Neutralise les règles trop agressives héritées de MainWindow
+    dlg.setStyleSheet(
+        "QWidget { background-color: palette(window); color: palette(window-text); }"
+    );
+
+    if (dlg.exec() != QDialog::Accepted) {
+        return {};
+    }
+    return dlg.selectedFiles().value(0);
+}
+
+} // namespace
+
+bool MainWindow::_writeSourceFile(const QString &filePath) {
+    QFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        addLocalMessage(Error, "Impossible to save the file.");
+        return false;
+    }
+
+    QTextStream out(&file);
+    out << editor->toPlainText();
+    file.close();
+
+    currentFilePath = filePath;
+    filenameLabel->setText(QFileInfo(filePath).fileName());
+    return true;
+}
+
 void MainWindow::saveSource() {
     QString filePath = currentFilePath;
     if (filePath.isEmpty()) {
-        filePath = QFileDialog::getSaveFileName(this, tr("Save As"), "untitled.cairo", "Cairo Files (*.cairo)");
+        filePath = execNeutralFileDialog(
+            this,
+            QFileDialog::AcceptSave,
+            QFileDialog::AnyFile,
+            tr("Save As"),
+            QStringLiteral("untitled.cairo"),
+            tr("Cairo Files (*.cairo)"),
+            QStringLiteral("cairo")
+        );
         if (filePath.isEmpty()) return;
     }
 
-    QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QTextStream out(&file);
-        out << editor->toPlainText();
-        file.close();
-
-        currentFilePath = filePath;
-        filenameLabel->setText(QFileInfo(filePath).fileName());
-    } else {
-        addLocalMessage(Error, "Impossible to save the file.");
-    }
+    _writeSourceFile(filePath);
 }
 
 void MainWindow::saveSourceAs() {
-	QString filePath = QFileDialog::getSaveFileName(this, tr("Save As"), "untitled.cairo", "Cairo Files (*.cairo)");
-	if (filePath.isEmpty()) return;
+    const QString initialPath = currentFilePath.isEmpty()
+        ? QStringLiteral("untitled.cairo")
+        : currentFilePath;
 
-    QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QTextStream out(&file);
-        out << editor->toPlainText();
-        file.close();
+    const QString filePath = execNeutralFileDialog(
+        this,
+        QFileDialog::AcceptSave,
+        QFileDialog::AnyFile,
+        tr("Save As"),
+        initialPath,
+        tr("Cairo Files (*.cairo)"),
+        QStringLiteral("cairo")
+    );
+    if (filePath.isEmpty()) return;
 
-        currentFilePath = filePath;
-        filenameLabel->setText(QFileInfo(filePath).fileName());
-    } else {
-        addLocalMessage(Error, "Impossible to save the file.");
-    }
+    _writeSourceFile(filePath);
 }
 
 // Remplacement du Fetch CGI par l'appel Bibliothèque
@@ -1121,19 +1185,39 @@ void MainWindow::displayOutputPng(const QByteArray &pngData) {
 void MainWindow::saveOutput() {
     if (currentOutputData.isEmpty()) return;
 
-    QString filter = (currentOutputType == "svg") ? "SVG Image (*.svg)" : "PNG Image (*.png)";
-    QString defaultName = QFileInfo(currentFilePath).completeBaseName();
-    if (defaultName.isEmpty()) defaultName = "output";
-    defaultName += "." + currentOutputType;
+    const bool isSvg = (currentOutputType == QStringLiteral("svg"));
+    const QString filter = isSvg
+        ? tr("SVG Image (*.svg)")
+        : tr("PNG Image (*.png)");
+    const QString defaultSuffix = isSvg
+        ? QStringLiteral("svg")
+        : QStringLiteral("png");
 
-    QString filePath = QFileDialog::getSaveFileName(this, tr("Save the output"), defaultName, filter);
+    QString defaultName = QFileInfo(currentFilePath).completeBaseName();
+    if (defaultName.isEmpty()) {
+        defaultName = QStringLiteral("output");
+    }
+    defaultName += QLatin1Char('.') + defaultSuffix;
+
+    const QString filePath = execNeutralFileDialog(
+        this,
+        QFileDialog::AcceptSave,
+        QFileDialog::AnyFile,
+        tr("Save the output"),
+        defaultName,
+        filter,
+        defaultSuffix
+    );
     if (filePath.isEmpty()) return;
 
     QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(currentOutputData);
-        file.close();
+    if (!file.open(QIODevice::WriteOnly)) {
+        addLocalMessage(Error, "Impossible to save the output file.");
+        return;
     }
+
+    file.write(currentOutputData);
+    file.close();
 }
 
 void MainWindow::clearMessages() {
