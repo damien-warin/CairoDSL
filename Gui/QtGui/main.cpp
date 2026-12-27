@@ -47,6 +47,7 @@ int main(int argc, char *argv[]) {
 
     QApplication app(argc, argv);
     QCoreApplication::setApplicationVersion(TOSTRING(VERSION));
+    QCoreApplication::setApplicationName("CairoDSL");
 
     QTranslator translator;
 
@@ -84,7 +85,7 @@ int main(int argc, char *argv[]) {
 		w.openFilename(filename);
     }
 
-    QIcon icon(":/icons/cairo.png");
+    QIcon icon(":/icons/cairodsl.png");
 
     app.setWindowIcon(icon);
     return app.exec();

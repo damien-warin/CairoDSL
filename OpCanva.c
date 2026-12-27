@@ -39,8 +39,8 @@ void OpCanvaContext_init(OpCanvaContext *self)
 {
 	OpContext_init(&self->super);
 	self->Canva = NULL;
-	self->width = 0;
-	self->height = 0;
+	self->width = 640;
+	self->height = 480;
 #ifndef NOSDL
 	self->output_mode = SDL;
 #else
@@ -1653,7 +1653,13 @@ int OpSetOutputSize_execute(OpSetOutputSize *self, OpCanvaContext *canvactx)
 
 	if(ret == 0)
 	{
-		log_trace("Op Set Output Size Width Height %f %f\n", w, h);
+		int width = (int)w;
+		int height = (int)h;
+		if(width <= 0)
+			width = 640;
+		if(height <= 0)
+			height = 480;
+		log_trace("Op Set Output Size Width Height %d %d\n", width, height);
 		OpCanvaContext_set_width(canvactx, (int)w);
 		OpCanvaContext_set_height(canvactx, (int)h);
 	}

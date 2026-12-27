@@ -60,7 +60,7 @@ unsigned char *pixels;
 SDL_Window *window;
 SDL_Event event;
 #endif
-int width = 640, height = 480;
+int width, height;
 
 #ifndef NOSDL
 int one_iter(void)
@@ -110,7 +110,7 @@ int main( int argc, char *argv[ ] )
 	while (cag_option_fetch(&context)) {
 		switch (cag_option_get_identifier(&context)) {
 			case 'v':
-				printf("%s\n", TOSTRING(VERSION));
+				printf("CairoDSL %s\n", TOSTRING(VERSION));
 				return EXIT_SUCCESS;
 			case 'h':
 				printf("Usage: %s [OPTIONS] < stdin\n\n", argv[0]);
@@ -166,15 +166,12 @@ int main( int argc, char *argv[ ] )
 
     if(OpParser_parse(&Parser, buffer) == 0)
     {
-    	int w, h;
 
     	OpProgram_prerun(&Prog);
 
 
-		w = OpCanvaContext_get_width(&Ctx);
-		h = OpCanvaContext_get_height(&Ctx);
-		width = w != 0 ? w : width;
-		height = h != 0 ? h : height;
+		width = OpCanvaContext_get_width(&Ctx);
+		height = OpCanvaContext_get_height(&Ctx);
 
 		CanvaCtxOutputMode output_mode = OpCanvaContext_get_output_mode(&Ctx);
 
