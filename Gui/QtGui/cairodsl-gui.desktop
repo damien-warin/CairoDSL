@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CairoDSL
+GenericName=Vector Graphics Editor
+Comment=Create vector graphics with CairoDSL
+Exec=cairodsl-gui
+Icon=cairodsl
+Terminal=false
+Categories=Graphics;VectorGraphics;Development;
+StartupNotify=true

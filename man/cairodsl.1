@@ -1,0 +1,71 @@
+.TH CAIRODSL 1 "December 2026" "CairoDSL 0.9.0" "User Commands"
+
+.SH NAME
+cairodsl \- CairoDSL interpreter
+
+.SH SYNOPSIS
+.B cairodsl
+.RI [ OPTION ]
+
+.SH DESCRIPTION
+.B cairodsl
+is the command-line interpreter for CairoDSL, a domain-specific
+language for creating vector graphics using the Cairo graphics library.
+
+The interpreter reads CairoDSL source code from standard input
+and writes its output to standard output.
+Error messages are written to standard error.
+
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Display help information and exit.
+
+.TP
+.BR \-v ", " \-\-version
+Display version information and exit.
+
+.SH ENVIRONMENT
+The interpreter supports environment variables to configure
+its behavior and execution environment.
+
+See the CairoDSL documentation for the complete list and
+description of supported environment variables.
+
+.SH EXAMPLES
+Interpret a source file:
+.PP
+.nf
+.RS
+cairodsl < drawing.cairo
+.RE
+.fi
+.PP
+Redirect the generated output to a file:
+.PP
+.nf
+.RS
+cairodsl < drawing.cairo > drawing.svg
+.RE
+.fi
+
+.SH FILES
+.TP
+.I /usr/share/doc/cairodsl/
+Package documentation and examples.
+
+.SH DOCUMENTATION
+The complete CairoDSL documentation is available online:
+.UR https://github.com/damien-warin/CairoDSL/blob/main/docs/
+.UE
+.PP
+
+.SH SEE ALSO
+.BR cairodsl-gui (1)
+
+.SH AUTHOR
+Damien Warin
+
+.SH LICENSE
+GPL-3.0-only
+

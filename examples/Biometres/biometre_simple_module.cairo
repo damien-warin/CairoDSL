@@ -9,7 +9,7 @@ setlinewidth(5);
 settextcolor(red());
 
 
-labels=["chakra 1", "chakra 2", "chakra 3", "chakra 4", "charka 5", "chakra 6", "chakra 7", "charka 8", "chakra 9"];
+labels=["10 %", "20 %", "30 %", "40 %", "50 %", "60 %", "70 %", "80 %", "90 %", "100 %"];
 message("Labels :", labels);
 center=getoutputsize() / 2;
 center=center+concat(0, center[1]/2);

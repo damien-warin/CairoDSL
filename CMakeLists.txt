@@ -291,11 +291,96 @@ if( QTGUI)
 	    PREFIX "/"
 	    BASE "${CMAKE_CURRENT_SOURCE_DIR}/Gui/QtGui"
 	    FILES
-	        Gui/QtGui/icons/cairo.png
+	        Gui/QtGui/icons/cairodsl.png
 	)
 	install(TARGETS CairoDSLEditor
   	RUNTIME DESTINATION bin
   	COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES man/cairodsl-gui.1
+	    DESTINATION share/man/man1
+	    COMPONENT CairoDSLEditor
+	)
+
+	install(FILES copyright
+	    DESTINATION share/doc/cairodsl-gui
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    Gui/QtGui/README-GUI.md
+	    DESTINATION share/doc/cairodsl-gui
+	    COMPONENT CairoDSLEditor
+	)
+	install(FILES
+		Gui/QtGui/icons/cairodsl.png
+	    DESTINATION share/icons/hicolor/1024x1024/apps
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+		Gui/QtGui/cairodsl-gui.desktop
+	    DESTINATION share/applications/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/README.md
+	    DESTINATION share/doc/cairodsl-gui/examples/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/Biometres/biometre_simple_module.cairo
+	    examples/Biometres/rotate.cairo
+	    examples/Watch/Watch.cairo
+	    DESTINATION share/doc/cairodsl-gui/examples/applications/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/imports/spirale.cairo
+	    examples/imports/drop.svg
+	    examples/imports/leaf.svg
+	    examples/imports/star.svg
+	    DESTINATION share/doc/cairodsl-gui/examples/import/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/mask.cairo
+	    examples/group.cairo
+	    examples/linear.cairo
+	    examples/radial.cairo
+	    examples/pattern.cairo
+	    examples/polygon.cairo
+	    examples/clip.cairo
+	    examples/curve.cairo
+	    DESTINATION share/doc/cairodsl-gui/examples/features/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/example.cairo
+	    DESTINATION share/doc/cairodsl-gui/examples/showcase/
+	    COMPONENT CairoDSLEditor
+	)
+	
+	install(FILES
+	    examples/outputs/clip.svg 
+	    examples/outputs/curve.svg 
+	    examples/outputs/example.svg
+	    examples/outputs/group.svg
+	    examples/outputs/linear.svg
+	    examples/outputs/mask.svg
+	    examples/outputs/pattern.svg
+	    examples/outputs/polygon.svg
+	    examples/outputs/radial.svg
+	    examples/outputs/biometre_simple_module.svg
+	    examples/outputs/Watch.svg
+	    DESTINATION share/doc/cairodsl-gui/examples/outputs/
+	    COMPONENT CairoDSLEditor
 	)
 endif()
 
@@ -304,6 +389,84 @@ include_directories(./)
 install(TARGETS CairoInterpreter
   	RUNTIME DESTINATION bin
   	COMPONENT CairoInterpreter
+)
+
+install(FILES man/cairodsl.1
+    DESTINATION share/man/man1
+    COMPONENT CairoInterpreter
+)
+
+install(FILES copyright
+    DESTINATION share/doc/cairodsl
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    README.md
+    README.fr.md
+    docs/manual-en.md
+    docs/manual-fr.md
+    docs/Manual-fr.odt
+    DESTINATION share/doc/cairodsl
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/README.md
+    DESTINATION share/doc/cairodsl/examples/
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/Biometres/biometre_simple_module.cairo
+    examples/Biometres/rotate.cairo
+    examples/Watch/Watch.cairo
+    DESTINATION share/doc/cairodsl/examples/applications/
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/imports/spirale.cairo
+    examples/imports/drop.svg
+    examples/imports/leaf.svg
+    examples/imports/star.svg
+    DESTINATION share/doc/cairodsl/examples/import/
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/mask.cairo
+    examples/group.cairo
+    examples/linear.cairo
+    examples/radial.cairo
+    examples/pattern.cairo
+    examples/polygon.cairo
+    examples/clip.cairo
+    examples/curve.cairo
+    DESTINATION share/doc/cairodsl/examples/features/
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/example.cairo
+    DESTINATION share/doc/cairodsl/examples/showcase/
+    COMPONENT CairoInterpreter
+)
+
+install(FILES
+    examples/outputs/clip.svg 
+    examples/outputs/curve.svg 
+    examples/outputs/example.svg
+    examples/outputs/group.svg
+    examples/outputs/linear.svg
+    examples/outputs/mask.svg
+    examples/outputs/pattern.svg
+    examples/outputs/polygon.svg
+    examples/outputs/radial.svg
+    examples/outputs/biometre_simple_module.svg
+    examples/outputs/Watch.svg
+    DESTINATION share/doc/cairodsl/examples/outputs/
+    COMPONENT CairoInterpreter
 )
 
 
