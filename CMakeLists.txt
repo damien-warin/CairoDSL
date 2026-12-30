@@ -314,8 +314,23 @@ if( QTGUI)
 	    COMPONENT CairoDSLEditor
 	)
 	install(FILES
-		Gui/QtGui/icons/cairodsl.png
-	    DESTINATION share/icons/hicolor/1024x1024/apps
+		Gui/QtGui/icons/48x48/cairodsl.png
+	    DESTINATION share/icons/hicolor/48x48/apps
+	    COMPONENT CairoDSLEditor
+	)
+	install(FILES
+		Gui/QtGui/icons/128x128/cairodsl.png
+	    DESTINATION share/icons/hicolor/128x128/apps
+	    COMPONENT CairoDSLEditor
+	)
+	install(FILES
+		Gui/QtGui/icons/256x256/cairodsl.png
+	    DESTINATION share/icons/hicolor/256x256/apps
+	    COMPONENT CairoDSLEditor
+	)
+	install(FILES
+		Gui/QtGui/icons/512x512/cairodsl.png
+	    DESTINATION share/icons/hicolor/512x512/apps
 	    COMPONENT CairoDSLEditor
 	)
 	
