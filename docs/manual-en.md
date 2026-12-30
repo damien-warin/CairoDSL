@@ -13,6 +13,7 @@ These directives configure the rendering environment or import external files be
 * `#randinit(seed);` / `#randinit();`: Initializes the pseudo-random number generator. With an explicit seed, it allows reproducing a given sequence. Without arguments, the seed is built from the system time and process PID.
 
 **General Rules:**
+
 * All directives starting with `#` must begin at the start of a line and end with a semicolon.
 * Except for `#include`, which is processed during program parsing, directives are handled during the prerunning phase.
 * Multiple `#setoutputsize` directives may be used: only the last value defined before Cairo initialization is retained.
@@ -37,13 +38,16 @@ The language distinguishes two types of statement blocks:
 2. **CanvaBlocks**: Blocks that automatically save the graphics context state (`save()`) before execution and restore it (`restore()`) upon exit.
 
 Certain `CanvaBlocks` also feature an **auto-draw** mechanism. This is enabled in two situations:
+
 * Blocks associated with the statements `color`, `setlinewidth`, `setlinejoin`, `setlinecap`, `setfont`, `setfontsize`, and `setdash`.
 * The main program itself, which acts as a global `CanvaBlock`.
 
 Auto-draw allows writing:
+
 ```cairo
 rectangle(10, 10, 100, 100);
 ```
+
 without an explicit rendering command.
 
 This mechanism triggers only when an active path remains available before entering the block and upon exiting the block.
@@ -57,6 +61,7 @@ When a `CanvaBlock` triggers auto-draw, it is executed right before saving (`sav
 Modules and functions structure code into reusable components. Their behavior is similar, but they serve different purposes: modules can handle child blocks, whereas functions compute and return a value.
 
 #### Declaring and Calling a Module
+
 ```cairo
 module ModuleName(arg1, arg2) {
     // Module statements
@@ -71,9 +76,11 @@ ModuleName(val1, val2) {
     // Statements passed to children()
 }
 ```
+
 The `children()` function is used inside a module to execute the statement block passed during its call.
 
 #### Declaring and Calling a Function
+
 ```cairo
 function FunctionName(arg1, arg2) {
     // Function statements
@@ -83,6 +90,7 @@ function FunctionName(arg1, arg2) {
 // Call within an expression or assignment
 result = FunctionName(val1, val2);
 ```
+
 Functions return a value to the caller using the `return` statement, which takes an expression whose result becomes the returned value.
 
 A `return` statement may appear in multiple places within a function body. When encountered, execution stops immediately and the value is returned to the caller. A `return` statement is mandatory as the final statement of a function body.
@@ -90,6 +98,7 @@ A `return` statement may appear in multiple places within a function body. When 
 Unlike modules, functions cannot receive a child block and therefore do not support `children()`.
 
 **General Rules:**
+
 * A module must declare at least one parameter, even if unused in its body.
 * A function must also declare at least one parameter, even if unused in its body.
 * Local variables of a module or function are reset on each execution.
@@ -141,6 +150,7 @@ Once a path is defined, various statements apply it to the canvas:
 The `stroke()`, `fill()`, and `clip()` statements consume the current path after rendering. Their `preserve` variants keep the path intact.
 
 The `setauto...()` functions take no parameters and set the order of operations during auto-draw:
+
 * `setautofill()`: fill only.
 * `setautostroke()`: stroke only.
 * `setautofillstroke()`: fill then stroke.
@@ -157,6 +167,7 @@ This chapter covers configuring colors, background, line width, and graphic styl
 Colors are handled using values between `0` and `255` for Red, Green, Blue, and Alpha (RGBA) components.
 
 Color-setting statements accept three call forms:
+
 * Individual parameters: `(r, g, b, a)`
 * Array with alpha: `[r, g, b, a]`
 * Array without alpha: `[r, g, b]`
@@ -242,7 +253,7 @@ CairoDSL exposes two functions to retrieve numeric information about text dimens
 * `gettextextents(expression)`: Returns the metrics of a string as a six-element numeric array:
 
 | Index | Value | Description |
-|---:|---|---|
+| ---: | --- | --- |
 | 0 | `x_bearing` | Horizontal offset of the text bounding box relative to the current point. |
 | 1 | `y_bearing` | Vertical offset of the text bounding box relative to the current point. |
 | 2 | `width` | Width of the text bounding box. |
@@ -253,7 +264,7 @@ CairoDSL exposes two functions to retrieve numeric information about text dimens
 * `getfontextents()`: Returns general metrics of the current font as a five-element numeric array:
 
 | Index | Value | Description |
-|---:|---|---|
+| ---: | --- | --- |
 | 0 | `ascent` | Distance above the baseline. |
 | 1 | `descent` | Distance below the baseline. |
 | 2 | `height` | Recommended line-spacing height. |
@@ -267,6 +278,7 @@ Returned values directly match the metrics provided by Cairo without transformat
 Furthermore, `width` and `height` describe the glyph bounding box, while `x_advance` and `y_advance` describe the displacement of the current point; these values are not necessarily identical.
 
 **Example:**
+
 ```cairo
 setfont("Sans", "normal", "bold");
 setfontsize(24);
@@ -276,6 +288,8 @@ width = metrics[2];
 height = metrics[3];
 advance = metrics[4];
 ```
+
+The system variables `$text_...` and `$font_...` also provide access to these values without using numeric indices directly.
 
 ---
 
@@ -292,27 +306,32 @@ Groups record a sequence of drawing commands as a reusable source without immedi
 Two syntaxes are available for creating a group.
 
 #### Explicit Creation
+
 ```cairo
 pushgroup();
 // Drawing statements
 rectangle(10, 10, 100, 100);
 id = popgroup();
 ```
+
 * `pushgroup()`: Begins recording a graphics group. Wraps `cairo_push_group()`.
 * `popgroup()`: Completes the group and returns its internal CairoDSL numeric identifier.
 
 #### Block Creation
+
 ```cairo
 id = group() {
     rectangle(10, 10, 100, 100);
     rectangle(40, 40, 50, 50);
 }
 ```
+
 `group()` acts as a `CanvaBlock`: it automatically saves the graphics context state before executing the block and restores it upon exit.
 
 The returned identifier allows storing and reusing the group.
 
 #### Using Groups
+
 * `usegroup(id)`: Selects the group as the current graphics source.
 * `paint()`: Paints the current graphics source across the entire canvas.
 * `paint(alpha)`: Paints the current graphics source with a global alpha value.
@@ -324,6 +343,7 @@ The returned identifier allows storing and reusing the group.
 Patterns define evolving graphics sources, notably color gradients.
 
 CairoDSL provides two pattern types:
+
 * `newlinear(x1, y1, x2, y2)`: Creates a linear gradient defined by two points specifying its axis.
 * `newradial(x1, y1, r1, x2, y2, r2)`: Creates a radial gradient defined by two circles, each specified by its center and radius.
 
@@ -334,26 +354,32 @@ These functions return an internal CairoDSL numeric identifier.
 The `addstop()` function adds color stops to a gradient.
 
 Outside a block:
+
 ```cairo
 p = newlinear(0, 0, 200, 0);
 addstop(p, 0, 255, 0, 0, 255);
 addstop(p, 1, 0, 0, 255, 255);
 ```
+
 Syntax: `addstop(id, position, r, g, b, a)`
+
 * `id`: Pattern identifier.
 * `position`: Stop position along the gradient, between `0` and `1`.
 * `r, g, b, a`: RGBA color components, between `0` and `255`.
 
 Inside a creation block:
+
 ```cairo
 p = newlinear(0, 0, 200, 0) {
     addstop(0, 255, 0, 0, 255);
     addstop(1, 0, 0, 255, 255);
 }
 ```
+
 In this context, the pattern identifier is implicit, and `addstop()` applies directly to the pattern being created. This syntax also works with `newradial()`.
 
 #### Using Patterns
+
 * `usepattern(id)`: Selects a pattern as the current graphics source.
 * `paint()`: Applies the selected pattern to the canvas.
 * `paint(alpha)`: Applies the selected pattern with a global alpha value.
@@ -367,9 +393,11 @@ The `mask(id)` function uses a group or pattern as an alpha mask.
 It retrieves the pattern matching the provided identifier from CairoDSL's internal storage and invokes Cairo's `cairo_mask()` mechanism. The mask uses the pattern's alpha channel to determine the transparency applied to the current graphics source.
 
 Syntax:
+
 ```cairo
 mask(id);
 ```
+
 The mask is applied to the current graphics source within the active clipping region; the current path is not used in this operation. This allows using a gradient or group as a transparency mask for another drawing.
 
 ### 6.4 Identifier Management
@@ -387,28 +415,36 @@ CairoDSL supports importing SVG vector files and integrating them directly into 
 The `import()` function loads an SVG file in two possible modes.
 
 #### Immediate Import and Draw
+
 ```cairo
 import("drawing.svg");
 ```
+
 The file is imported and its contents are immediately drawn onto the canvas.
 
 #### Import with Retained Identifier
+
 ```cairo
 id = import("drawing.svg");
 ```
+
 In this mode, the import is stored and the function returns a numeric identifier for later reuse. The `drawimport()` function renders the stored import:
+
 ```cairo
 id = import("drawing.svg");
 drawimport(id);
 ```
+
 The identifier can be stored in a variable and reused as often as needed.
 
 #### Path Resolution
+
 Relative paths are resolved relative to the Current Working Directory (CWD) containing the opened CairoDSL source file.
 
 ### 7.2 Supported SVG Elements
 
 The importer recognizes several categories of SVG elements, including:
+
 * `<g>`: element groups;
 * `<rect>`: rectangles;
 * `<path>`: vector paths;
@@ -422,6 +458,7 @@ This list is non-exhaustive, though element support does not imply full complian
 ### 7.3 Transformations
 
 The following SVG transformations are supported:
+
 * `translate`
 * `rotate`
 * `scale`
@@ -433,6 +470,7 @@ Transformations are interpreted according to SVG conventions (including angle co
 ### 7.4 Colors and Styles
 
 The importer supports several appearance attributes:
+
 * `fill`: fill color;
 * `stroke`: stroke color;
 * `fill-opacity`: fill opacity;
@@ -446,6 +484,7 @@ Colors may be specified using formats recognized by the importer, and certain st
 ### 7.5 SVG Text
 
 `<text>` elements are supported with the following attributes:
+
 * `x` and `y`: text coordinates;
 * `font-weight`: font weight;
 * `font-size`: font size.
@@ -455,12 +494,13 @@ Support remains partial compared to the full SVG specification; for instance, `t
 ### 7.6 Import Dimensions
 
 The `getimportextents(id)` function retrieves the dimensions declared in the `viewBox` of an imported SVG document, returning a four-element array:
+
 ```cairo
 extents = getimportextents(id);
 ```
 
 | Index | Value |
-|---:|---|
+| ---: | --- |
 | 0 | `viewBox` X coordinate |
 | 1 | `viewBox` Y coordinate |
 | 2 | `viewBox` width |
@@ -481,7 +521,7 @@ CairoDSL provides operators and mathematical functions for calculations, compari
 ### 8.1 Arithmetic Operators
 
 | Operator / Function | Description |
-|---|---|
+| --- | --- |
 | `+` | Addition |
 | `-` | Subtraction |
 | `*` | Multiplication |
@@ -490,12 +530,13 @@ CairoDSL provides operators and mathematical functions for calculations, compari
 | `mod(a, b)` | Modulo (supports floating-point remainders) |
 
 #### Special Value Handling
+
 Arithmetic operations do not yet include special handling for `NaN` (Not a Number) or `Inf` (Infinity). Division by zero may produce `Inf` or `NaN` depending on the operands, which then propagate through subsequent floating-point calculations according to standard rules.
 
 ### 8.2 Comparison Operators
 
 | Operator | Meaning |
-|---|---|
+| --- | --- |
 | `==` | Equal to |
 | `!=` | Not equal to |
 | `<` | Less than |
@@ -504,6 +545,7 @@ Arithmetic operations do not yet include special handling for `NaN` (Not a Numbe
 | `>=` | Greater than or equal to |
 
 Equality comparisons (`==` and `!=`) check both type and structure:
+
 * Both operands must have the same type.
 * For arrays, both must have the same number of elements.
 * If compatible, contents are compared element by element until the first difference.
@@ -513,6 +555,7 @@ Relational comparisons (`<`, `<=`, `>`, `>=`) apply only to scalar numeric value
 ### 8.3 Logical Operators
 
 CairoDSL provides four logical operators:
+
 * `and`: logical AND
 * `or`: logical OR
 * `xor`: logical exclusive OR
@@ -523,7 +566,7 @@ These operators work exclusively on scalar numeric values where `0` is false and
 ### 8.4 Trigonometry and Angle Conversions
 
 | Function | Description |
-|---|---|
+| --- | --- |
 | `cos(rad)` | Cosine |
 | `sin(rad)` | Sine |
 | `tan(rad)` | Tangent |
@@ -532,19 +575,21 @@ These operators work exclusively on scalar numeric values where `0` is false and
 | `atan(val)` | Arc tangent |
 
 All trigonometric functions expect or return angles in radians. Two helper functions convert between degrees and radians:
+
 * `radians(deg)`: converts degrees to radians;
 * `degrees(rad)`: converts radians to degrees.
 
 These functions also accept a numeric array and return an array of the same size.
 
 #### Mathematical Constants
+
 * `pi()`: returns $\pi$ (approximately `3.14159`).
 * `phi()`: returns the golden ratio $\varphi$ (approximately `1.61803`).
 
 ### 8.5 Rounding and Square Root
 
 | Function | Description |
-|---|---|
+| --- | --- |
 | `floor(x)` | Largest integer less than or equal to $x$ |
 | `ceil(x)` | Smallest integer greater than or equal to $x$ |
 | `sqrt(x)` | Square root of $x$ |
@@ -554,15 +599,19 @@ These functions also accept numeric arrays and return an array.
 ### 8.6 Random Number Generation
 
 The `rand()` function generates pseudo-random numbers in two forms:
+
 ```cairo
 value = rand();
 value = rand(max);
 ```
+
 * `rand()` returns a random value between `0` and `1`.
 * `rand(max)` returns a random value between `0` and `max`, inclusive.
 
 #### Generator Initialization
+
 The `#randinit` directive initializes the random seed:
+
 * Explicit seed: `#randinit(1234);`
 * Automatic seed: `#randinit();` (derived from system time and process PID).
 
@@ -573,19 +622,24 @@ Using a fixed seed reproduces the same pseudo-random sequence across runs under 
 Two functions convert between strings and numbers:
 
 #### String to Number
+
 ```cairo
 value = todouble("12.3");
 ```
+
 `todouble()` wraps the standard C `strtod` function, parsing the leading numeric portion of a string into a `double` (returning `0` if no valid numeric representation is found).
 
 #### Number to String
+
 ```cairo
 text = tostring(12.3);
 text = tostring(12.3, 2);
 ```
+
 `tostring()` formats a floating-point number into a string using `%g`, with an optional second parameter specifying the number of decimal digits.
 
 Both functions also accept an array of their input type and return an array of their output type:
+
 ```cairo
 values = todouble(["12.3", "21", "42"]); // values contains [12.3, 21, 42]
 ```
@@ -601,7 +655,7 @@ This chapter covers the data types supported by CairoDSL as well as variable dec
 CairoDSL uses five internal data types:
 
 | Type | Description |
-|---|---|
+| --- | --- |
 | `NONE` | Uninitialized or cleared variable. |
 | `DOUBLE` | Floating-point number (`double`). |
 | `DOUBLES` | Array of floating-point numbers (`double`). |
@@ -611,19 +665,24 @@ CairoDSL uses five internal data types:
 Arrays are homogeneous: an array contains exclusively numeric values or exclusively strings. Mixed-type arrays and nested arrays are not supported.
 
 #### Declaration and Assignment
+
 Variables are created or updated by simple assignment:
+
 ```cairo
 x = 12.5;
 text = "Hello";
 numbers = [1, 2, 3];
 words = ["Hello", "CairoDSL"];
 ```
+
 Variable types are inferred automatically from the assigned value.
 
 The `unset()` statement clears a variable and resets its type to `NONE`:
+
 ```cairo
 unset(x);
 ```
+
 Once cleared, the variable can be reused to store any other data type.
 
 Indexing access via `[]` is available for reading on `DOUBLES`, `STRINGS`, and `STRING` (with `\0` considered out of bounds), and for writing on `DOUBLES` and `STRINGS` only.
@@ -633,10 +692,12 @@ Indexing access via `[]` is available for reading on `DOUBLES`, `STRINGS`, and `
 Numeric arrays can be defined explicitly using brackets or generated dynamically from a range.
 
 #### Range Syntax
+
 ```cairo
 array = [min:max];
 array = [min:max:step];
 ```
+
 * `min`: starting value of the range.
 * `max`: target upper/lower bound.
 * `step`: increment between consecutive elements (defaults to `1` when omitted).
@@ -644,12 +705,14 @@ array = [min:max:step];
 Bounds are inclusive: `max` is included in the array when reached exactly by the progression.
 
 Examples:
+
 ```cairo
 a = [0:5];       // [0, 1, 2, 3, 4, 5]
 b = [0:10:2];    // [0, 2, 4, 6, 8, 10]
 c = [0:10:3];    // [0, 3, 6, 9]
 d = [5:0:-1];    // [5, 4, 3, 2, 1, 0]
 ```
+
 A negative step generates a descending range.
 
 **Warning:** The engine does not currently validate direction consistency between bounds and step sign. A mismatched range such as `[0:10:-1]` may attempt an excessive memory allocation and fail (`malloc failed`). Always match the sign of `step` to the intended progression direction.
@@ -659,77 +722,99 @@ A negative step generates a descending range.
 The `+` operator behaves differently depending on operand types:
 
 * **Numeric addition**: Adds two scalar numbers (`result = 10 + 5;`).
+
 * **Numeric array addition**: Adds two numeric arrays of equal length element by element:
+
   ```cairo
   a = [1, 2, 3];
   b = [10, 20, 30];
   c = a + b;  // [11, 22, 33]
   ```
+
 * **String concatenation**: Concatenates two strings (`text = "Cairo" + "DSL";` yields `"CairoDSL"`).
+
 * **String array operations**: Concatenates two string arrays of equal length element by element:
+
   ```cairo
   a = ["Good", "Cairo"];
   b = ["bye", "DSL"];
   c = a + b;  // ["Goodbye", "CairoDSL"]
   ```
+
   A single string can also be combined with a string array:
+
   * `STRING + STRINGS`: prepends the string to every element in the array.
   * `STRINGS + STRING`: appends the string to every element in the array.
 
   Example:
+
   ```cairo
   words = ["Morning", "Evening"];
   prefixes = "Good " + words; // ["Good Morning", "Good Evening"]
   suffixes = words + "!";     // ["Morning!", "Evening!"]
   ```
+
   These operations return a new array without mutating the original operands.
 
 ### 9.4 Concatenation and Appending Elements
 
 CairoDSL provides two equivalent forms to build or extend arrays:
+
 ```cairo
 concat(array, element);
 array << element;
 ```
+
 The `<<` operator is a syntactic alias for `concat()`. These operations allow:
+
 * Concatenating two arrays of the same type.
 * Appending a single element to the end of an array.
 * Incrementally initializing an array variable that does not yet exist.
 
 Example:
+
 ```cairo
 numbers = [1, 2];
 numbers = concat(numbers, 3);
 numbers = numbers << 4; // numbers = [1, 2, 3, 4]
 ```
+
 Dynamic initialization:
+
 ```cairo
 numbers = numbers << 10;
 numbers = numbers << 20;
 numbers = numbers << 30;
 ```
+
 The array is automatically created on the first append, subject to type homogeneity rules.
 
 ### 9.5 Querying Collections
 
 * **`getfirst()` and `getlast()`**:
+
   ```cairo
   first = getfirst(array);
   last = getlast(array);
   ```
+
   Returns the first or last element of a collection. Raises an error if the collection (string or array) is empty.
 
 * **`getsize()`**:
+
   ```cairo
   size = getsize(collection);
   ```
+
   * For an array: returns the number of elements.
   * For a string: returns the allocated memory size in bytes, including the null terminator.
 
 * **`getlen()`**:
+
   ```cairo
   length = getlen(text);
   ```
+
   Returns the character length of a string (matching C's `strlen()`), excluding the null terminator.
 
 ### 9.6 Index Access and Selectors (`[...]`)
@@ -737,13 +822,16 @@ The array is automatically created on the first append, subject to type homogene
 The `[]` operator reads and writes elements or subsets on `DOUBLES` and `STRINGS`, and reads characters or substrings on `STRING`. Indices are zero-based.
 
 #### Allowed Selectors Inside `[...]`
+
 The expression inside brackets can be:
+
 * **A numeric index (`DOUBLE`)**: selects a single element, e.g., `array[1]`.
 * **An index array (`DOUBLES`)**: selects multiple positions in the given order, e.g., via a `DOUBLES` variable `a` (`array[a]`), an explicit list (`array[[1, 2, 3]]`), or a range (`array[[0:9]]`, `array[[0:9:3]]`).
 
 Each numeric index (`DOUBLE`) is truncated toward zero to an integer (for example, `[0.99]` is equivalent to `[0]`). Any negative or out-of-bounds index triggers an error.
 
 #### Reading
+
 * **`DOUBLES` and `STRINGS`**:
   * With a scalar index (`DOUBLE`), returns the element at that position (`DOUBLE` or `STRING`).
   * With a `DOUBLES` selector, returns a new array (`DOUBLES` or `STRINGS`) containing the elements at the specified positions.
@@ -752,11 +840,98 @@ Each numeric index (`DOUBLE`) is truncated toward zero to an integer (for exampl
   * The trailing null character (`\0`) is considered out of bounds: valid indices run from `0` to `length - 1`.
 
 #### Writing
+
 Writing via `[]` is supported on `DOUBLES` and `STRINGS`. Assignment processes each index in the selector sequentially (one by one in the given order) and writes the assigned value:
+
 * **Disallowed on `STRING`**: assignment via `str[...] = ...` is forbidden and triggers an error.
 * **Scalar selector (`DOUBLE`)**: replaces the element at the specified position (`array[1] = value`).
 * **Multiple selector (`DOUBLES`)**: writes the provided value into each targeted slot, index after index (for example, `a[[0, 0, 0]] = 3` writes `3` three times in a row at index `0`).
 * **Validation**: at each processed index, the engine checks array bounds and type compatibility (assigning a `STRING` into a `DOUBLES`, or vice versa, triggers an error).
+
+### 9.7 System Variables
+
+CairoDSL provides system variables that give access to predefined indices inside arrays returned by certain functions.
+
+These variables are prefixed with `$` and can be used directly in expressions, notably when indexing into an array.
+
+**Important:** These variables do not directly hold the values described by their names. They represent the indices at which those values are stored in the corresponding arrays.
+
+#### Typographic Metrics
+
+The following variables access elements returned by `gettextextents()` and `getfontextents()`.
+
+| Variable | Index | Associated Function |
+| --- | ---: | --- |
+| `$text_x_bearing` | 0 | `gettextextents()` |
+| `$text_y_bearing` | 1 | `gettextextents()` |
+| `$text_width` | 2 | `gettextextents()` |
+| `$text_height` | 3 | `gettextextents()` |
+| `$text_x_advance` | 4 | `gettextextents()` |
+| `$text_y_advance` | 5 | `gettextextents()` |
+| `$font_ascent` | 0 | `getfontextents()` |
+| `$font_descent` | 1 | `getfontextents()` |
+| `$font_height` | 2 | `getfontextents()` |
+| `$font_max_x_advance` | 3 | `getfontextents()` |
+| `$font_max_y_advance` | 4 | `getfontextents()` |
+
+#### Path Extents
+
+These variables access the coordinates returned by `getpathextents()`.
+
+| Variable | Index |
+| --- | ---: |
+| `$path_x1` | 0 |
+| `$path_y1` | 1 |
+| `$path_x2` | 2 |
+| `$path_y2` | 3 |
+
+#### SVG Import Dimensions
+
+These variables access the values returned by `getimportextents()`.
+
+| Variable | Index |
+| --- | ---: |
+| `$import_x` | 0 |
+| `$import_y` | 1 |
+| `$import_width` | 2 |
+| `$import_height` | 3 |
+
+#### Calendar Information
+
+These variables correspond to the field indices returned by `getgmttime()` and `getlocaltime()`.
+
+| Variable | Index | Field |
+| --- | ---: | --- |
+| `$tm_sec` | 0 | Seconds |
+| `$tm_min` | 1 | Minutes |
+| `$tm_hour` | 2 | Hours |
+| `$tm_mday` | 3 | Day of the month |
+| `$tm_mon` | 4 | Month |
+| `$tm_year` | 5 | Years since 1900 |
+| `$tm_wday` | 6 | Day of the week |
+| `$tm_yday` | 7 | Day of the year |
+| `$tm_isdst` | 8 | Daylight saving flag |
+
+The conventions for these values are identical to those described in section 10.2.
+
+#### Output Surface Dimensions
+
+These variables access the dimensions returned by `getoutputsize()`.
+
+| Variable | Index |
+| --- | ---: |
+| `$output_width` | 0 |
+| `$output_height` | 1 |
+
+#### Usage Example
+
+```cairo
+size = getoutputsize();
+message("Output width", size[$output_width]);
+message("Output height", size[$output_height]);
+```
+
+In this example, `$output_width` and `$output_height` represent indices `0` and `1` of the array returned by `getoutputsize()`, respectively. This notation makes code more explicit and avoids having to memorize the numeric indices associated with each function.
 
 ---
 
@@ -767,6 +942,7 @@ CairoDSL provides functions to read the system clock, convert timestamps into ca
 ### 10.1 System Clock and Timestamps
 
 `gettimeinsecs()` returns the current system time as a UNIX timestamp (`DOUBLE` seconds elapsed since January 1, 1970, 00:00:00 UTC):
+
 ```cairo
 timestamp = gettimeinsecs();
 ```
@@ -779,7 +955,7 @@ timestamp = gettimeinsecs();
 Both functions return a nine-element numeric array matching the layout of C's `struct tm`:
 
 | Index | Field | Description | Values |
-|---:|---|---|---|
+| ---: | --- | --- | --- |
 | 0 | `sec` | Seconds | 0 to 60 |
 | 1 | `min` | Minutes | 0 to 59 |
 | 2 | `hour` | Hours | 0 to 23 |
@@ -791,6 +967,7 @@ Both functions return a nine-element numeric array matching the layout of C's `s
 | 8 | `isdst` | Daylight saving flag | -1, 0, or 1 |
 
 #### Notes on Returned Values
+
 * **Month (`mon`)**: zero-based (`0` = January, `11` = December).
 * **Year (`year`)**: years elapsed since `1900`; add `1900` for the calendar year.
 * **Day of week (`wday`)**: `0` = Sunday through `6` = Saturday.
@@ -798,6 +975,7 @@ Both functions return a nine-element numeric array matching the layout of C's `s
 * **Daylight saving (`isdst`)**: `1` = active, `0` = inactive, `-1` = unavailable.
 
 #### Example
+
 ```cairo
 now = gettimeinsecs();
 utc = getgmttime(now);
@@ -809,27 +987,36 @@ month = local[4] + 1;
 year = local[5] + 1900;
 ```
 
+The system variables `$tm_...` also provide access to these values without using numeric indices directly.
+
 ### 10.3 Environment Variables
 
 `getenv()` reads system environment variables in two forms:
 
 #### Single Variable
+
 ```cairo
 value = getenv("FOO");
 ```
+
 Returns the environment variable's value as a `STRING`.
 
 #### Multiple Variables
+
 ```cairo
 values = getenv(["FOO", "BAR"]);
 ```
+
 Accepts an array of variable names and returns a `STRINGS` array with their corresponding values in the same order.
 
 #### Missing Variables
+
 If any requested environment variable does not exist, the engine raises an error.
 
 #### Example: Injecting External Parameters
+
 Combining `getenv()` and `todouble()` passes numeric parameters from the environment into a drawing without modifying source code:
+
 ```cairo
 angles = todouble(getenv(["angle1", "angle2", "angle3"]));
 ```
@@ -848,10 +1035,11 @@ This chapter covers querying graphics context parameters, built-in colors, messa
 * **`getoutputsize()`**: Returns a two-element numeric array `[width, height]` representing the output surface dimensions.
 
 Example:
+
 ```cairo
 size = getoutputsize();
-width = size[0];
-height = size[1];
+width = size[$output_width];
+height = size[$output_height];
 ```
 
 ### 11.2 Built-in Colors
@@ -859,7 +1047,7 @@ height = size[1];
 CairoDSL provides helper functions returning three-element RGB numeric arrays (without alpha):
 
 | Function | Returned Value |
-|---|---|
+| --- | --- |
 | `black()` | `[0, 0, 0]` |
 | `white()` | `[255, 255, 255]` |
 | `red()` | `[255, 0, 0]` |
@@ -869,6 +1057,7 @@ CairoDSL provides helper functions returning three-element RGB numeric arrays (w
 * **`getrgb(colorname)`**: Returns `[r, g, b]` (`0` to `255`) for any of the 148 standard CSS/SVG color names (case-insensitive). Raises an error if unrecognized. `transparent` and `currentColor` are not supported.
 
 Example:
+
 ```cairo
 mycolor = getrgb("CornflowerBlue");
 color(mycolor) {
@@ -881,6 +1070,7 @@ color(mycolor) {
 * **`message(description, expression)`**: Emits diagnostic or debug information consisting of a string `description` and an evaluated `expression` of any CairoDSL type (`NONE`, `DOUBLE`, `DOUBLES`, `STRING`, `STRINGS`). Returns no usable value.
 
 Example:
+
 ```cairo
 message("Value of phi", phi());
 message("Calculation result", phi() * 42);
@@ -888,17 +1078,20 @@ message("Value array", [1, 2, 3, 4]);
 ```
 
 Messages are stored in the CairoDSL context alongside errors and dispatched according to the active interface:
+
 * **CLI interface**: messages and errors are written to `stderr`, while graphical output is written to `stdout`.
 * **CGI interface**: messages and errors are embedded in the XML response.
 
 ### 11.4 CGI Mode Security Limitation
 
 CGI mode currently has no built-in execution timeout mechanism. Infinite loops such as:
+
 ```cairo
 while (1) {
     // ...
 }
 ```
+
 will tie up the executing CGI process indefinitely. Concurrent execution of multiple such scripts can exhaust server resources and cause a Denial of Service (DoS). CGI mode must therefore not be exposed to untrusted users without external safeguards limiting execution time and concurrent processes.
 
 ### 11.5 Initial Graphics Environment Defaults
@@ -906,7 +1099,7 @@ will tie up the executing CGI process indefinitely. Concurrent execution of mult
 Upon initialization, CairoDSL uses the following default context settings:
 
 | Parameter | Initial Value |
-|---|---|
+| --- | --- |
 | Surface width | `1024` pixels |
 | Surface height | `768` pixels |
 | Stroke color | Black `[0, 0, 0, 255]` |
@@ -915,5 +1108,6 @@ Upon initialization, CairoDSL uses the following default context settings:
 | Line width | `1` pixel |
 
 The rendering backend depends on the active interface:
+
 * **With SDL2**: renders directly to the SDL2 window/environment.
 * **Without SDL2**: in CLI, CGI, Qt, or other interfaces, the default graphical output format is SVG.

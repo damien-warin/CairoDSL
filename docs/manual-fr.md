@@ -13,6 +13,7 @@ Ces directives permettent de configurer l'environnement de rendu ou d'importer d
 * `#randinit(seed);` / `#randinit();` : Initialise le générateur de nombres pseudo-aléatoires. Avec une graine explicite, elle permet de reproduire une séquence donnée. Sans argument, la graine est construite à partir de l'heure système et du PID du processus.
 
 **Règles générales :**
+
 * Toutes les directives commençant par `#` doivent obligatoirement commencer en début de ligne et se terminer par un point-virgule.
 * À l'exception de `#include`, qui intervient pendant l'analyse syntaxique du programme, les directives sont traitées lors de la phase de prerunning.
 * Plusieurs directives `#setoutputsize` peuvent être utilisées : seule la dernière valeur définie avant l'initialisation de Cairo est retenue.
@@ -37,13 +38,16 @@ Le langage distingue deux types de blocs d'instructions :
 2. **Les CanvaBloc** : blocs qui sauvegardent automatiquement l'état du contexte graphique (`save()`) avant leur exécution et le restaurent (`restore()`) à leur sortie.
 
 Certains `CanvaBloc` disposent également d'un mécanisme d'**auto-draw**. Celui-ci est activé dans deux situations :
+
 * Les blocs associés aux instructions `color`, `setlinewidth`, `setlinejoin`, `setlinecap`, `setfont`, `setfontsize`, `setdash`.
 * Le programme principal, qui constitue lui-même un `CanvaBloc` global.
 
 L'auto-draw permet notamment d'écrire :
+
 ```cairo
 rectangle(10, 10, 100, 100);
 ```
+
 sans instruction de rendu explicite.
 
 Ce mécanisme intervient uniquement lorsqu'un chemin reste disponible avant l’entrée dans le bloc puis à la sortie du bloc.
@@ -57,6 +61,7 @@ Lorsqu'un `CanvaBloc` déclenche un auto-draw, celui-ci est exécuté juste avan
 Les modules et les functions permettent de structurer le code en composants réutilisables. Leur fonctionnement est similaire, mais ils répondent à des usages différents : les modules permettent notamment de gérer des blocs enfants, tandis que les functions permettent de calculer et de retourner une valeur.
 
 #### Déclaration et appel d'un module
+
 ```cairo
 module NomDuModule(arg1, arg2) {
     // Instructions du module
@@ -71,9 +76,11 @@ NomDuModule(val1, val2) {
     // Instructions transmises à children()
 }
 ```
+
 La fonction `children()` s'utilise à l'intérieur d'un module pour exécuter le bloc d'instructions fourni lors de son appel.
 
 #### Déclaration et appel d'une function
+
 ```cairo
 function NomDeLaFonction(arg1, arg2) {
     // Instructions de la fonction
@@ -83,6 +90,7 @@ function NomDeLaFonction(arg1, arg2) {
 // Appel dans une expression ou affectation
 resultat = NomDeLaFonction(val1, val2);
 ```
+
 Les functions permettent de retourner une valeur au processus appelant à l'aide de l'instruction `return`. Celle-ci prend une expression dont le résultat constitue la valeur retournée.
 
 Une instruction `return` peut apparaître à plusieurs endroits dans le corps de la function. Lorsqu'elle est rencontrée, l'exécution de la function s'interrompt immédiatement et la valeur est renvoyée à l'appelant. Une instruction `return` doit obligatoirement être présente en dernière instruction du corps de la function.
@@ -90,6 +98,7 @@ Une instruction `return` peut apparaître à plusieurs endroits dans le corps de
 Contrairement aux modules, les functions ne peuvent pas recevoir de bloc enfant et ne disposent donc pas du mécanisme `children()`.
 
 **Règles générales :**
+
 * Un module doit obligatoirement déclarer au moins un paramètre, même si celui-ci n'est pas utilisé dans son corps.
 * Une function doit également déclarer au moins un paramètre, même si celui-ci n'est pas utilisé dans son corps.
 * Les variables locales d'un module ou d'une function sont réinitialisées à chaque exécution.
@@ -141,6 +150,7 @@ Une fois le chemin défini, différentes instructions permettent de l'appliquer 
 Les instructions `stroke()`, `fill()` et `clip()` consomment le chemin courant après le rendu. Leurs variantes `preserve` conservent le chemin.
 
 Les fonctions `setauto...()` sont des instructions sans paramètre qui configurent respectivement l'ordre des opérations lors de l'auto-draw :
+
 * `setautofill()` : remplissage uniquement.
 * `setautostroke()` : contour uniquement.
 * `setautofillstroke()` : remplissage puis contour.
@@ -157,6 +167,7 @@ Ce chapitre aborde la configuration des couleurs, de l'arrière-plan, de l'épai
 Les couleurs sont manipulées à l'aide de valeurs comprises entre `0` et `255` pour les composantes Rouge, Vert, Bleu et Alpha (RGBA).
 
 Les instructions de réglage des couleurs acceptent trois formes d'appel :
+
 * Paramètres individuels : `(r, g, b, a)`
 * Tableau avec alpha : `[r, g, b, a]`
 * Tableau sans alpha : `[r, g, b]`
@@ -242,7 +253,7 @@ CairoDSL expose deux fonctions permettant d'obtenir des informations numériques
 * `gettextextents(expression)` : Renvoie les métriques d'une chaîne de caractères sous la forme d'un tableau numérique de six éléments :
 
 | Index | Valeur | Description |
-|---:|---|---|
+| ---: | --- | --- |
 | 0 | `x_bearing` | Décalage horizontal de la boîte du texte par rapport à la position courante. |
 | 1 | `y_bearing` | Décalage vertical de la boîte du texte par rapport à la position courante. |
 | 2 | `width` | Largeur de la boîte englobante du texte. |
@@ -253,7 +264,7 @@ CairoDSL expose deux fonctions permettant d'obtenir des informations numériques
 * `getfontextents()` : Renvoie les métriques générales de la police courante sous la forme d'un tableau numérique de cinq éléments :
 
 | Index | Valeur | Description |
-|---:|---|---|
+| ---: | --- | --- |
 | 0 | `ascent` | Hauteur au-dessus de la ligne de base. |
 | 1 | `descent` | Profondeur sous la ligne de base. |
 | 2 | `height` | Hauteur recommandée pour l'espacement des lignes. |
@@ -267,6 +278,7 @@ Les valeurs retournées correspondent directement aux métriques fournies par Ca
 Par ailleurs, `width` et `height` décrivent la boîte englobante des caractères, tandis que `x_advance` et `y_advance` décrivent le déplacement du point courant. Ces valeurs ne sont donc pas nécessairement identiques.
 
 **Exemple :**
+
 ```cairo
 setfont("Sans", "normal", "bold");
 setfontsize(24);
@@ -276,6 +288,8 @@ largeur = metrics[2];
 hauteur = metrics[3];
 avancement = metrics[4];
 ```
+
+Les variables système `$text_...` et `$font_...` permettent également d'accéder à ces valeurs sans utiliser directement les indices numériques.
 
 ---
 
@@ -292,27 +306,32 @@ Les groupes permettent d'enregistrer une séquence d'instructions graphiques sou
 Deux syntaxes permettent de créer un groupe.
 
 #### Création explicite
+
 ```cairo
 pushgroup();
 // Instructions graphiques
 rectangle(10, 10, 100, 100);
 id = popgroup();
 ```
+
 * `pushgroup()` : Commence la création d'un groupe graphique. Cette instruction est un relais vers `cairo_push_group()`.
 * `popgroup()` : Termine la création du groupe et retourne son identifiant numérique interne à CairoDSL.
 
 #### Création par bloc
+
 ```cairo
 id = group() {
     rectangle(10, 10, 100, 100);
     rectangle(40, 40, 50, 50);
 }
 ```
+
 `group()` constitue un `CanvaBloc` : il sauvegarde automatiquement l'état du contexte graphique avant l'exécution du bloc et le restaure à sa sortie.
 
 L'identifiant retourné permet de conserver et de réutiliser le groupe.
 
 #### Utilisation des groupes
+
 * `usegroup(id)` : Sélectionne le groupe comme source graphique courante.
 * `paint()` : Applique la source graphique courante sur l'ensemble du canevas.
 * `paint(alpha)` : Applique la source graphique courante avec une valeur d'alpha global.
@@ -324,6 +343,7 @@ L'identifiant retourné permet de conserver et de réutiliser le groupe.
 Les patterns permettent de définir des sources graphiques évolutives, notamment sous la forme de dégradés de couleurs.
 
 CairoDSL propose deux types de patterns :
+
 * `newlinear(x1, y1, x2, y2)` : Crée un dégradé linéaire défini par deux points qui déterminent son axe.
 * `newradial(x1, y1, r1, x2, y2, r2)` : Crée un dégradé radial défini par deux cercles, chacun caractérisé par son centre et son rayon.
 
@@ -334,26 +354,32 @@ Ces fonctions retournent un identifiant numérique interne à CairoDSL.
 La fonction `addstop()` permet d'ajouter des points d'arrêt de couleur au dégradé.
 
 Hors bloc :
+
 ```cairo
 p = newlinear(0, 0, 200, 0);
 addstop(p, 0, 255, 0, 0, 255);
 addstop(p, 1, 0, 0, 255, 255);
 ```
+
 Syntaxe : `addstop(id, position, r, g, b, a)`
+
 * `id` : identifiant du pattern.
 * `position` : position du point d'arrêt dans le dégradé, comprise entre `0` et `1`.
 * `r, g, b, a` : composantes de couleur RGBA, comprises entre `0` et `255`.
 
 Dans un bloc de création :
+
 ```cairo
 p = newlinear(0, 0, 200, 0) {
     addstop(0, 255, 0, 0, 255);
     addstop(1, 0, 0, 255, 255);
 }
 ```
+
 Dans ce contexte, l'identifiant du pattern est implicite. La fonction `addstop()` utilise directement le pattern en cours de création. Cette syntaxe est également disponible avec `newradial()`.
 
 #### Utilisation des patterns
+
 * `usepattern(id)` : Sélectionne un pattern comme source graphique courante.
 * `paint()` : Applique le pattern sélectionné sur le canevas.
 * `paint(alpha)` : Applique le pattern sélectionné avec un alpha global.
@@ -367,9 +393,11 @@ La fonction `mask(id)` permet d'utiliser un groupe ou un pattern comme masque al
 Elle récupère le pattern correspondant à l'identifiant fourni dans le stockage interne de CairoDSL, puis applique le mécanisme `cairo_mask()` de Cairo. Le masque utilise le canal alpha du pattern pour déterminer la transparence appliquée à la source graphique courante.
 
 Syntaxe :
+
 ```cairo
 mask(id);
 ```
+
 Le masque est appliqué à la source graphique courante sur la zone définie par le clipping actif. Le chemin courant n'intervient pas dans cette opération. Cela permet notamment d'utiliser un dégradé ou un groupe comme masque de transparence pour un autre dessin.
 
 ### 6.4 Gestion des identifiants
@@ -391,28 +419,36 @@ L'importation repose sur l'analyse XML du document. Elle permet notamment de ré
 La fonction `import()` permet de charger un fichier SVG. Deux modes d'utilisation sont possibles.
 
 #### Importation et dessin immédiat
+
 ```cairo
 import("dessin.svg");
 ```
+
 Le fichier est importé et son contenu est dessiné immédiatement sur le canevas.
 
 #### Importation avec conservation d'un identifiant
+
 ```cairo
 id = import("dessin.svg");
 ```
+
 Dans ce cas, l'importation est enregistrée et la fonction retourne un identifiant numérique permettant de la réutiliser ultérieurement. La fonction `drawimport()` permet alors de dessiner ou redessiner l'importation :
+
 ```cairo
 id = import("dessin.svg");
 drawimport(id);
 ```
+
 L'identifiant peut être conservé dans une variable et réutilisé autant que nécessaire.
 
 #### Résolution des chemins
+
 Les chemins relatifs sont résolus à partir du répertoire de travail courant (Current Working Directory, ou CWD) contenant le fichier source CairoDSL qui a été ouvert.
 
 ### 7.2 Éléments SVG pris en charge
 
 L'importateur reconnaît plusieurs catégories d'éléments SVG. Parmi les éléments graphiques pris en charge figurent notamment :
+
 * `<g>` : groupes d'éléments ;
 * `<rect>` : rectangles ;
 * `<path>` : tracés vectoriels ;
@@ -426,6 +462,7 @@ Cette liste n'est pas exhaustive. La prise en charge des éléments SVG ne signi
 ### 7.3 Transformations
 
 Les transformations SVG suivantes sont prises en charge :
+
 * `translate` : translation ;
 * `rotate` : rotation ;
 * `scale` : mise à l'échelle ;
@@ -437,6 +474,7 @@ Les transformations sont interprétées selon les conventions du format SVG. En 
 ### 7.4 Couleurs et styles
 
 L'importateur prend en charge plusieurs attributs permettant de définir l'apparence des éléments :
+
 * `fill` : couleur de remplissage ;
 * `stroke` : couleur du contour ;
 * `fill-opacity` : opacité du remplissage ;
@@ -450,6 +488,7 @@ Les couleurs peuvent être définies à l'aide des formats reconnus par l'import
 ### 7.5 Texte SVG
 
 Les éléments `<text>` sont pris en charge avec les attributs suivants :
+
 * `x` et `y` : position du texte ;
 * `font-weight` : graisse de la police ;
 * `font-size` : taille de la police.
@@ -459,13 +498,15 @@ Cette prise en charge reste limitée par rapport à la spécification SVG compl�
 ### 7.6 Dimensions de l'importation
 
 La fonction `getimportextents(id)` permet de récupérer les dimensions déclarées dans le `viewBox` du document SVG importé. Elle retourne un tableau de quatre valeurs :
+
 ```cairo
 extents = getimportextents(id);
 ```
+
 Le tableau contient :
 
 | Indice | Valeur |
-|---:|---|
+| ---: | --- |
 | 0 | Coordonnée X du `viewBox` |
 | 1 | Coordonnée Y du `viewBox` |
 | 2 | Largeur du `viewBox` |
@@ -488,7 +529,7 @@ CairoDSL met à disposition des opérateurs et des fonctions mathématiques perm
 Les opérateurs arithmétiques permettent d'effectuer les opérations numériques classiques.
 
 | Opérateur / Fonction | Description |
-|---|---|
+| --- | --- |
 | `+` | Addition |
 | `-` | Soustraction |
 | `*` | Multiplication |
@@ -499,6 +540,7 @@ Les opérateurs arithmétiques permettent d'effectuer les opérations numérique
 Les fonctions `power()` et `mod()` acceptent des valeurs numériques. La fonction `mod()` permet notamment de calculer un reste avec des nombres flottants.
 
 #### Gestion des valeurs particulières
+
 Les opérations arithmétiques ne disposent pas encore d'un mécanisme spécifique de traitement des valeurs `NaN` (Not a Number) et `Inf` (infini). Par exemple, une division par zéro peut produire une valeur infinie (`Inf`) ou indéterminée (`NaN`), selon les opérandes. Ces valeurs sont ensuite propagées dans les calculs suivants selon les règles habituelles des opérations flottantes. Il appartient donc au programmeur de tenir compte de ces éventuelles valeurs dans ses calculs.
 
 ### 8.2 Opérateurs de comparaison
@@ -506,7 +548,7 @@ Les opérations arithmétiques ne disposent pas encore d'un mécanisme spécifiq
 Les opérateurs de comparaison disponibles sont :
 
 | Opérateur | Signification |
-|---|---|
+| --- | --- |
 | `==` | Égalité |
 | `!=` | Différence |
 | `<` | Inférieur |
@@ -515,6 +557,7 @@ Les opérateurs de comparaison disponibles sont :
 | `>=` | Supérieur ou égal |
 
 Les comparaisons `==` et `!=` prennent en compte le type et la structure des valeurs comparées. Le fonctionnement est le suivant :
+
 * Les deux valeurs doivent être de même type.
 * Dans le cas des tableaux, ils doivent également contenir le même nombre d'éléments.
 * Si ces conditions sont satisfaites, les contenus sont comparés jusqu'à la première différence.
@@ -526,12 +569,14 @@ Les comparaisons numériques (`<`, `<=`, `>` et `>=`) s'appliquent uniquement au
 ### 8.3 Opérateurs logiques
 
 CairoDSL propose quatre opérateurs logiques :
+
 * `and` : ET logique ;
 * `or` : OU logique ;
 * `xor` : OU exclusif ;
 * `not` : négation logique.
 
 Ces opérateurs travaillent uniquement sur des valeurs numériques scalaires. La convention utilisée est la suivante :
+
 * `0` représente une valeur fausse ;
 * toute autre valeur représente une valeur vraie.
 
@@ -542,7 +587,7 @@ Les opérateurs logiques retournent un résultat numérique correspondant au ré
 CairoDSL propose les fonctions trigonométriques classiques.
 
 | Fonction | Description |
-|---|---|
+| --- | --- |
 | `cos(rad)` | Cosinus |
 | `sin(rad)` | Sinus |
 | `tan(rad)` | Tangente |
@@ -553,13 +598,16 @@ CairoDSL propose les fonctions trigonométriques classiques.
 Les angles utilisés par les fonctions trigonométriques sont exprimés en radians. Les fonctions inverses retournent également des radians.
 
 Deux fonctions permettent de convertir les angles :
+
 * `radians(deg)` : convertit un angle exprimé en degrés vers les radians ;
 * `degrees(rad)` : convertit un angle exprimé en radians vers les degrés.
 
 Ces fonctions peuvent prendre un tableau et retournent alors un tableau.
 
 #### Constantes mathématiques
+
 Deux fonctions sans argument donnent accès à des constantes mathématiques :
+
 * `pi()` : retourne $\pi$, approximativement égal à `3,14159` ;
 * `phi()` : retourne le nombre d'or $\varphi$, approximativement égal à `1,61803`.
 
@@ -568,7 +616,7 @@ Deux fonctions sans argument donnent accès à des constantes mathématiques :
 Trois fonctions sont disponibles pour les opérations courantes d'arrondi et de calcul de racine :
 
 | Fonction | Description |
-|---|---|
+| --- | --- |
 | `floor(x)` | Retourne la partie entière inférieure de $x$ |
 | `ceil(x)` | Retourne la partie entière supérieure de $x$ |
 | `sqrt(x)` | Calcule la racine carrée de $x$ |
@@ -578,15 +626,19 @@ Ces fonctions peuvent prendre un tableau et retournent alors un tableau.
 ### 8.6 Génération de nombres aléatoires
 
 La fonction `rand()` permet de générer des valeurs aléatoires. Deux formes sont disponibles :
+
 ```cairo
 valeur = rand();
 valeur = rand(max);
 ```
+
 * `rand()` génère une valeur aléatoire entre `0` et `1`.
 * `rand(max)` génère une valeur comprise entre `0` et `max`, bornes incluses.
 
 #### Initialisation du générateur
+
 La directive `#randinit` permet d'initialiser la graine (seed) du générateur aléatoire :
+
 * Avec une graine explicite : `#randinit(1234);`
 * Sans argument : `#randinit();`
 
@@ -597,19 +649,24 @@ Dans ce second cas, la graine est construite à partir de l'heure système et du
 Deux fonctions permettent de convertir des valeurs entre chaînes de caractères et nombres.
 
 #### Conversion d'une chaîne en nombre
+
 ```cairo
 valeur = todouble("12.3");
 ```
+
 La fonction `todouble()` utilise directement la fonction standard C `strtod`. Elle convertit le début de la chaîne en nombre flottant (`double`). Si la chaîne ne contient pas de représentation numérique valide, `todouble` donne `0`.
 
 #### Conversion d'un nombre en chaîne
+
 ```cairo
 texte = tostring(12.3);
 texte = tostring(12.3, 2);
 ```
+
 La fonction `tostring()` convertit un nombre flottant en chaîne de caractères en utilisant le format `%g`. Le second paramètre optionnel indique le nombre de décimales. Ce format adapte automatiquement la représentation du nombre, en choisissant une écriture décimale ou scientifique selon sa valeur.
 
 Ces deux fonctions peuvent prendre un tableau de leur type d’entrée et retournent alors un tableau de leur type de sortie :
+
 ```cairo
 valeurs = todouble(["12.3", "21", "42"]); // valeurs contient [12.3, 21, 42]
 ```
@@ -625,7 +682,7 @@ Ce chapitre présente les différents types de données manipulés par CairoDSL,
 CairoDSL utilise cinq types de données internes :
 
 | Type | Description |
-|---|---|
+| --- | --- |
 | `NONE` | Variable non initialisée ou vidée. |
 | `DOUBLE` | Valeur numérique flottante (`double`). |
 | `DOUBLES` | Tableau de valeurs numériques (`double`). |
@@ -635,19 +692,24 @@ CairoDSL utilise cinq types de données internes :
 Les tableaux sont homogènes : un tableau contient exclusivement des valeurs numériques ou exclusivement des chaînes de caractères. Les tableaux mixtes et les tableaux imbriqués ne sont pas pris en charge.
 
 #### Déclaration et affectation
+
 Une variable est créée ou modifiée par simple affectation :
+
 ```cairo
 x = 12.5;
 texte = "Bonjour";
 nombres = [1, 2, 3];
 mots = ["Bonjour", "CairoDSL"];
 ```
+
 Le type de la variable est déterminé automatiquement par la valeur affectée.
 
 L'instruction `unset()` permet de vider une variable et de réinitialiser son type :
+
 ```cairo
 unset(x);
 ```
+
 Après cette opération, la variable retrouve le type `NONE` et peut être réutilisée pour stocker une autre catégorie de données.
 
 L'accès par indexation `[]` est disponible en lecture sur `DOUBLES`, `STRINGS` et `STRING` (avec `\0` hors limites), et en écriture sur `DOUBLES` et `STRINGS` uniquement.
@@ -657,11 +719,14 @@ L'accès par indexation `[]` est disponible en lecture sur `DOUBLES`, `STRINGS` 
 Les tableaux numériques peuvent être construits directement à l'aide de crochets ou générés dynamiquement à partir d'un intervalle.
 
 #### Syntaxe des intervalles
+
 Deux syntaxes sont disponibles :
+
 ```cairo
 tableau = [min:max];
 tableau = [min:max:step];
 ```
+
 * `min` : valeur initiale de l'intervalle.
 * `max` : valeur maximale visée.
 * `step` : incrément appliqué entre deux éléments.
@@ -669,12 +734,14 @@ tableau = [min:max:step];
 Lorsque le pas est omis, sa valeur est fixée à `1`. Les bornes sont inclusives : la valeur maximale est intégrée au tableau lorsqu'elle est atteinte exactement par la progression.
 
 Exemples :
+
 ```cairo
 a = [0:5];       // [0, 1, 2, 3, 4, 5]
 b = [0:10:2];    // [0, 2, 4, 6, 8, 10]
 c = [0:10:3];    // [0, 3, 6, 9]
 d = [5:0:-1];    // [5, 4, 3, 2, 1, 0]
 ```
+
 Un pas négatif permet de parcourir un intervalle dans l'ordre décroissant.
 
 **Attention :** le moteur ne vérifie actuellement pas la cohérence entre le sens de progression et les bornes. Un intervalle dont le pas ne permet pas d'atteindre la borne dans le bon sens, par exemple `[0:10:-1]`, peut entraîner une tentative d'allocation mémoire démesurée et provoquer un échec (`malloc failed`). Il convient donc de toujours adapter le signe du pas au sens de progression souhaité.
@@ -684,56 +751,73 @@ Un pas négatif permet de parcourir un intervalle dans l'ordre décroissant.
 L'opérateur `+` dispose de plusieurs comportements selon les types des opérandes.
 
 * **Addition numérique** : Deux valeurs numériques simples sont additionnées normalement (`resultat = 10 + 5;`).
+
 * **Opérations sur les tableaux numériques** : Deux tableaux numériques de même taille peuvent être additionnés élément par élément :
+
   ```cairo
   a = [1, 2, 3];
   b = [10, 20, 30];
   c = a + b;  // [11, 22, 33]
   ```
+
   Les deux tableaux doivent avoir le même nombre d'éléments.
+
 * **Concaténation de chaînes** : Deux chaînes simples peuvent être concaténées (`texte = "Cairo" + "DSL";` donne `"CairoDSL"`).
+
 * **Opérations sur les tableaux de chaînes** : Deux tableaux de chaînes de même taille peuvent être combinés élément par élément. Chaque élément du premier tableau est concaténé avec l'élément correspondant du second :
+
   ```cairo
   a = ["Bon", "Cairo"];
   b = ["jour", "DSL"];
   c = a + b;  // ["Bonjour", "CairoDSL"]
   ```
+
   Il est également possible de combiner une chaîne simple avec un tableau de chaînes :
+
   * `STRING + STRINGS` : préfixe la chaîne à chaque élément du tableau.
   * `STRINGS + STRING` : suffixe la chaîne à chaque élément du tableau.
 
   Exemple :
+
   ```cairo
   mots = ["Bonjour", "Bonsoir"];
   prefixes = "Hello " + mots; // ["Hello Bonjour", "Hello Bonsoir"]
   suffixes = mots + " !";     // ["Bonjour !", "Bonsoir !"]
   ```
+
   Ces opérations produisent un nouveau tableau et ne modifient pas directement les opérandes d'origine.
 
 ### 9.4 Concaténation et ajout d'éléments
 
 CairoDSL propose deux formes équivalentes pour construire ou compléter des tableaux :
+
 ```cairo
 concat(tableau, element);
 tableau << element;
 ```
+
 L'opérateur `<<` constitue un alias syntaxique de `concat()`. Ces opérations permettent :
+
 * De concaténer deux tableaux de même type.
 * D'ajouter un élément à la fin d'un tableau.
 * D'initialiser progressivement un tableau qui n'existe pas encore.
 
 Exemple :
+
 ```cairo
 nombres = [1, 2];
 nombres = concat(nombres, 3);
 nombres = nombres << 4; // nombres = [1, 2, 3, 4]
 ```
+
 Initialisation dynamique :
+
 ```cairo
 nombres = nombres << 10;
 nombres = nombres << 20;
 nombres = nombres << 30;
 ```
+
 Le tableau est automatiquement créé lors de son premier ajout. Les règles de compatibilité des types s'appliquent : les tableaux numériques et les tableaux de chaînes restent distincts.
 
 ### 9.5 Extraction et consultation des collections
@@ -741,24 +825,31 @@ Le tableau est automatiquement créé lors de son premier ajout. Les règles de 
 Plusieurs fonctions permettent d'interroger le contenu des tableaux et des chaînes.
 
 * **`getfirst()` et `getlast()`** :
+
   ```cairo
   premier = getfirst(tableau);
   dernier = getlast(tableau);
   ```
+
   `getfirst()` retourne le premier élément. `getlast()` retourne le dernier élément. Lorsque la collection est vide (chaîne vide ou tableau vide), ces fonctions retournent une erreur.
 
 * **`getsize()`** :
+
   ```cairo
   taille = getsize(collection);
   ```
+
   La fonction retourne :
+
   * Pour un tableau : le nombre d'éléments.
   * Pour une chaîne : la taille mémoire allouée à la chaîne, en octets, terminateur nul compris.
 
 * **`getlen()`** :
+
   ```cairo
   longueur = getlen(texte);
   ```
+
   Cette fonction retourne la longueur de la chaîne de caractères, selon le fonctionnement de `strlen()` en C. Contrairement à `getsize()`, le terminateur nul n'est pas comptabilisé.
 
 ### 9.6 Accès par index et sélecteurs (`[...]`)
@@ -766,13 +857,16 @@ Plusieurs fonctions permettent d'interroger le contenu des tableaux et des chaî
 L'opérateur `[]` permet de lire et d'écrire des éléments ou des sous-ensembles sur les types `DOUBLES`, `STRINGS`, ainsi qu'en lecture sur les `STRING`. Les indices commencent à `0`.
 
 #### Sélecteurs autorisés dans `[...]`
+
 L'expression placée entre crochets peut être :
+
 * **Un index numérique (`DOUBLE`)** : sélectionne un seul élément, par exemple `tableau[1]`.
 * **Un tableau d'indices (`DOUBLES`)** : sélectionne plusieurs positions dans l'ordre donné, par exemple via une variable `a` de type `DOUBLES` (`tableau[a]`), une liste explicite (`tableau[[1, 2, 3]]`) ou un intervalle (`tableau[[0:9]]`, `tableau[[0:9:3]]`).
 
 Chaque indice numérique (`DOUBLE`) est converti en entier par troncature vers zéro (par exemple, `[0.99]` équivaut à `[0]`). Un index négatif ou hors limites déclenche une erreur.
 
 #### Lecture
+
 * **`DOUBLES` et `STRINGS`** :
   * Avec un index scalaire (`DOUBLE`), retourne l'élément correspondant (`DOUBLE` ou `STRING`).
   * Avec un sélecteur `DOUBLES`, retourne un nouveau tableau (`DOUBLES` ou `STRINGS`) contenant les éléments aux positions indiquées.
@@ -781,11 +875,98 @@ Chaque indice numérique (`DOUBLE`) est converti en entier par troncature vers z
   * Le caractère nul final (`\0`) est considéré comme hors limites : l'indexation s'arrête au dernier caractère utile (`0` à `longueur - 1`).
 
 #### Écriture
+
 L'écriture via `[]` est prise en charge sur `DOUBLES` et `STRINGS`. L'affectation traite chaque indice du sélecteur séquentiellement (un par un dans l'ordre fourni) et y écrit la valeur demandée :
+
 * **Interdiction sur `STRING`** : l'affectation via `chaine[...] = ...` n'est pas autorisée et déclenche une erreur.
 * **Sélecteur scalaire (`DOUBLE`)** : remplace l'élément à la position indiquée (`tableau[1] = valeur`).
 * **Sélecteur multiple (`DOUBLES`)** : écrit la valeur fournie dans chacune des cases désignées, indice après indice (par exemple, `a[[0, 0, 0]] = 3` écrit `3` trois fois de suite à l'index `0`).
 * **Contrôles** : à chaque indice parcouru, le moteur vérifie les limites du tableau et la compatibilité des types (affecter une `STRING` dans un `DOUBLES`, ou inversement, déclenche une erreur).
+
+### 9.7 Variables système
+
+CairoDSL met à disposition des variables système permettant d'accéder à des indices prédéfinis dans les tableaux retournés par certaines fonctions.
+
+Ces variables sont identifiées par le préfixe `$` et peuvent être utilisées directement dans les expressions, notamment pour accéder aux éléments d'un tableau.
+
+**Important :** ces variables ne contiennent pas directement les valeurs décrites par leur nom. Elles représentent les indices auxquels ces valeurs sont stockées dans les tableaux correspondants.
+
+#### Métriques typographiques
+
+Les variables suivantes permettent d'accéder aux éléments retournés par `gettextextents()` et `getfontextents()`.
+
+| Variable | Indice | Fonction associée |
+| --- | ---: | --- |
+| `$text_x_bearing` | 0 | `gettextextents()` |
+| `$text_y_bearing` | 1 | `gettextextents()` |
+| `$text_width` | 2 | `gettextextents()` |
+| `$text_height` | 3 | `gettextextents()` |
+| `$text_x_advance` | 4 | `gettextextents()` |
+| `$text_y_advance` | 5 | `gettextextents()` |
+| `$font_ascent` | 0 | `getfontextents()` |
+| `$font_descent` | 1 | `getfontextents()` |
+| `$font_height` | 2 | `getfontextents()` |
+| `$font_max_x_advance` | 3 | `getfontextents()` |
+| `$font_max_y_advance` | 4 | `getfontextents()` |
+
+#### Dimensions des chemins
+
+Ces variables permettent d'accéder aux coordonnées retournées par `getpathextents()`.
+
+| Variable | Indice |
+| --- | ---: |
+| `$path_x1` | 0 |
+| `$path_y1` | 1 |
+| `$path_x2` | 2 |
+| `$path_y2` | 3 |
+
+#### Dimensions des importations SVG
+
+Ces variables permettent d'accéder aux informations retournées par `getimportextents()`.
+
+| Variable | Indice |
+| --- | ---: |
+| `$import_x` | 0 |
+| `$import_y` | 1 |
+| `$import_width` | 2 |
+| `$import_height` | 3 |
+
+#### Informations calendaires
+
+Ces variables correspondent aux indices des champs retournés par `getgmttime()` et `getlocaltime()`.
+
+| Variable | Indice | Champ |
+| --- | ---: | --- |
+| `$tm_sec` | 0 | Secondes |
+| `$tm_min` | 1 | Minutes |
+| `$tm_hour` | 2 | Heures |
+| `$tm_mday` | 3 | Jour du mois |
+| `$tm_mon` | 4 | Mois |
+| `$tm_year` | 5 | Année depuis 1900 |
+| `$tm_wday` | 6 | Jour de la semaine |
+| `$tm_yday` | 7 | Jour dans l'année |
+| `$tm_isdst` | 8 | Indicateur d'heure d'été |
+
+Les conventions de ces valeurs sont identiques à celles décrites dans la section 10.2.
+
+#### Dimensions de la surface de sortie
+
+Ces variables permettent d'accéder aux dimensions retournées par `getoutputsize()`.
+
+| Variable | Indice |
+| --- | ---: |
+| `$output_width` | 0 |
+| `$output_height` | 1 |
+
+#### Exemple d'utilisation
+
+```cairo
+size = getoutputsize();
+message("Largeur de sortie", size[$output_width]);
+message("Hauteur de sortie", size[$output_height]);
+```
+
+Dans cet exemple, `$output_width` et `$output_height` représentent respectivement les indices `0` et `1` du tableau retourné par `getoutputsize()`. Cette notation permet de rendre le code plus explicite et d'éviter de devoir mémoriser les indices numériques associés aux différentes fonctions.
 
 ---
 
@@ -796,21 +977,24 @@ CairoDSL fournit des fonctions permettant d'accéder à l'horloge système, de c
 ### 10.1 Horloge système et timestamps
 
 La fonction `gettimeinsecs()` permet de récupérer l'heure système sous forme d'un timestamp UNIX.
+
 ```cairo
 timestamp = gettimeinsecs();
 ```
+
 Elle retourne le nombre de secondes écoulées depuis l'époque UNIX (1er janvier 1970 à 00:00:00 UTC). La valeur retournée est un nombre de type `DOUBLE`.
 
 ### 10.2 Conversion des timestamps en informations calendaires
 
 Deux fonctions permettent de décomposer un timestamp en informations calendaires :
+
 * `getgmttime(timestamp)` : convertit le timestamp en heure UTC (GMT).
 * `getlocaltime(timestamp)` : convertit le timestamp en heure locale du système d'exécution.
 
 Ces deux fonctions retournent un tableau numérique de neuf éléments, organisé selon l'ordre des champs de la structure `struct tm` du langage C.
 
 | Index | Champ | Description | Valeurs |
-|---:|---|---|---|
+| ---: | --- | --- | --- |
 | 0 | `sec` | Secondes | 0 à 60 |
 | 1 | `min` | Minutes | 0 à 59 |
 | 2 | `hour` | Heures | 0 à 23 |
@@ -822,7 +1006,9 @@ Ces deux fonctions retournent un tableau numérique de neuf éléments, organis�
 | 8 | `isdst` | Indicateur d'heure d'été | -1, 0 ou 1 |
 
 #### Particularités des valeurs retournées
+
 Certaines conventions héritées de `struct tm` méritent une attention particulière :
+
 * **Mois (`mon`)** : commence à zéro. Janvier correspond donc à `0` et décembre à `11`.
 * **Année (`year`)** : représente le nombre d'années écoulées depuis `1900`. Pour obtenir l'année calendaire, il faut ajouter `1900`.
 * **Jour de la semaine (`wday`)** : dimanche vaut `0`, lundi vaut `1`, jusqu'à samedi qui vaut `6`.
@@ -833,6 +1019,7 @@ Certaines conventions héritées de `struct tm` méritent une attention particul
   * `-1` : l'information n'est pas disponible.
 
 #### Exemple d'utilisation
+
 ```cairo
 now = gettimeinsecs();
 utc = getgmttime(now);
@@ -843,32 +1030,43 @@ jour = local[3];
 mois = local[4] + 1;
 annee = local[5] + 1900;
 ```
+
 Les deux fonctions utilisent le même timestamp, mais produisent des résultats différents selon le fuseau horaire appliqué.
+
+Les variables système `$tm_...` permettent également d'accéder à ces valeurs sans utiliser directement les indices numériques.
 
 ### 10.3 Variables d'environnement
 
 La fonction `getenv()` permet de récupérer le contenu des variables d'environnement du système d'exécution. Elle accepte deux formes d'appel.
 
 #### Récupération d'une variable
+
 ```cairo
 valeur = getenv("FOO");
 ```
+
 La fonction retourne la valeur de la variable d'environnement demandée sous forme de chaîne de caractères (`STRING`).
 
 #### Récupération de plusieurs variables
+
 ```cairo
 valeurs = getenv(["FOO", "BAR"]);
 ```
+
 La fonction accepte également un tableau de noms de variables et retourne un tableau de chaînes (`STRINGS`) contenant les valeurs correspondantes, dans le même ordre que les noms demandés.
 
 #### Gestion des variables inexistantes
+
 Si une variable d'environnement demandée n'existe pas, le moteur génère une erreur. Dans le cas d'une récupération multiple, la présence d'une seule variable inexistante suffit à provoquer une erreur.
 
 #### Exemple : injection de paramètres externes
+
 La combinaison de `getenv()` et de `todouble()` permet de transmettre facilement des paramètres numériques au programme depuis l'environnement d'exécution :
+
 ```cairo
 angles = todouble(getenv(["angle1", "angle2", "angle3"]));
 ```
+
 Les valeurs récupérées sous forme de chaînes sont converties en nombres et stockées dans un tableau numérique. Cette technique permet notamment de modifier les paramètres d'un dessin sans intervenir directement dans son code source.
 
 ---
@@ -889,10 +1087,11 @@ Plusieurs fonctions permettent de récupérer des informations sur l'état coura
   * élément `1` : hauteur.
 
 Exemple :
+
 ```cairo
 size = getoutputsize();
-width = size[0];
-height = size[1];
+width = size[$output_width];
+height = size[$output_height];
 ```
 
 ### 11.2 Couleurs prédéfinies
@@ -900,7 +1099,7 @@ height = size[1];
 CairoDSL fournit plusieurs fonctions retournant directement des couleurs RGB sous forme de tableaux numériques.
 
 | Fonction | Valeur retournée |
-|---|---|
+| --- | --- |
 | `black()` | `[0, 0, 0]` |
 | `white()` | `[255, 255, 255]` |
 | `red()` | `[255, 0, 0]` |
@@ -912,6 +1111,7 @@ Ces fonctions retournent uniquement les trois composantes RGB, sans composante a
 * **`getrgb(colorname)`** : Retourne les composantes RGB d'une couleur à partir de son nom. La fonction reconnaît les 148 noms de couleurs CSS/SVG pris en charge par CairoDSL. La recherche est insensible à la casse. Le résultat est un tableau numérique de trois éléments `[r, g, b]`, avec des composantes comprises entre `0` et `255`. Si le nom de couleur n'est pas reconnu, une erreur est déclenchée. Les valeurs `transparent` et `currentColor` ne sont pas prises en charge.
 
 Exemple :
+
 ```cairo
 mycolor = getrgb("CornflowerBlue");
 color(mycolor) {
@@ -924,12 +1124,14 @@ color(mycolor) {
 * **`message(description, expression)`** : Permet de transmettre une information à l’utilisateur, pour du debug par exemple.
 
 La fonction prend deux arguments :
+
 * `description` : une chaîne de caractères décrivant l'information transmise ;
 * `expression` : une expression évaluée dont la valeur est ajoutée au message.
 
 Le second argument peut produire n'importe lequel des cinq types de valeurs de CairoDSL (`NONE`, `DOUBLE`, `DOUBLES`, `STRING`, `STRINGS`). La fonction ne retourne pas de valeur exploitable.
 
 Exemple :
+
 ```cairo
 message("Valeur de phi", phi());
 message("Résultat du calcul", phi() * 42);
@@ -937,17 +1139,20 @@ message("Tableau de valeurs", [1, 2, 3, 4]);
 ```
 
 Les messages sont conservés dans le contexte de CairoDSL, avec les erreurs. Ils sont ensuite transmis par les interfaces selon leur mode de fonctionnement :
+
 * **Interface en ligne de commande** : les messages et les erreurs sont envoyés sur `stderr`, tandis que la sortie graphique est envoyée sur `stdout`.
 * **Interface CGI** : les messages et les erreurs sont intégrés à la réponse XML.
 
 ### 11.4 Limitation de sécurité du mode CGI
 
 Le mode CGI ne dispose actuellement d'aucun mécanisme interne de limitation du temps d'exécution des programmes. En particulier, les boucles infinies ne sont pas détectées. Un programme contenant par exemple :
+
 ```cairo
 while (1) {
     // ...
 }
 ```
+
 peut donc monopoliser indéfiniment le processus CGI qui l'exécute.
 
 Le lancement simultané de plusieurs programmes de ce type peut entraîner une saturation des ressources du serveur et rendre le service indisponible. Ce comportement peut être exploité pour provoquer un déni de service (Denial of Service, DoS).
@@ -959,7 +1164,7 @@ En conséquence, le mode CGI ne doit pas être exposé à des utilisateurs non f
 À l'initialisation du contexte graphique, CairoDSL utilise les valeurs par défaut suivantes :
 
 | Paramètre | Valeur initiale |
-|---|---|
+| --- | --- |
 | Largeur de la surface | `1024` pixels |
 | Hauteur de la surface | `768` pixels |
 | Couleur du trait | Noir `[0, 0, 0, 255]` |
@@ -968,6 +1173,7 @@ En conséquence, le mode CGI ne doit pas être exposé à des utilisateurs non f
 | Épaisseur du trait | `1` pixel |
 
 Le moteur de rendu dépend de l'interface utilisée :
+
 * **Avec SDL2** : le rendu est effectué dans l'environnement SDL.
 * **Sans SDL2** : notamment dans les interfaces CGI, Qt ou autres, le format de sortie graphique par défaut est SVG.
 

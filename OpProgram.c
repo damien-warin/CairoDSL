@@ -49,6 +49,10 @@ void OpProgram_setup_sysvariables(OpProgram *self)
 	OpProgram_add_sysvariable_by_name_value(self, "$path_y1", 1.0);
 	OpProgram_add_sysvariable_by_name_value(self, "$path_x2", 2.0);
 	OpProgram_add_sysvariable_by_name_value(self, "$path_y2", 3.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$import_x", 0.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$import_y", 1.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$import_width", 2.0);
+	OpProgram_add_sysvariable_by_name_value(self, "$import_height", 3.0);
 	OpProgram_add_sysvariable_by_name_value(self, "$tm_sec", 0.0);
 	OpProgram_add_sysvariable_by_name_value(self, "$tm_min", 1.0);
 	OpProgram_add_sysvariable_by_name_value(self, "$tm_hour", 2.0);

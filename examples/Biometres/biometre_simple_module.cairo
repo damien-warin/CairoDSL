@@ -12,13 +12,13 @@ settextcolor(red());
 labels=["10 %", "20 %", "30 %", "40 %", "50 %", "60 %", "70 %", "80 %", "90 %", "100 %"];
 message("Labels :", labels);
 center=getoutputsize() / 2;
-center=center+concat(0, center[1]/2);
+center=center+concat(0, center[$output_height]/2);
 
 color(black())
 {
-	rayon=center[1] * 0.8;
-	arc(center[0], center[1], rayon, radians(180), 0);
-	lineto(center[0]-1*(rayon+getlinewidth()/2), center[1]);
+	rayon=center[$output_height] * 0.8;
+	arc(center[$output_width], center[$output_height], rayon, radians(180), 0);
+	lineto(center[$output_width]-1*(rayon+getlinewidth()/2), center[$output_height]);
 }
 
 
@@ -36,7 +36,7 @@ color(black())
 			rmin=tsize[3]/(2*sin(radians(180/(2*nb))));
 			dfromcenter=(((rayon-rmin)/2 + rmin)+tsize[2]/2);
 			unset(textorg);
-			textorg = textorg << (center[0] - dfromcenter) << (center[1] + tsize[3]/2);
+			textorg = textorg << (center[$output_width] - dfromcenter) << (center[$output_height] + tsize[3]/2);
 			textcenter = textorg + concat(tsize[2]/2, -tsize[3]/2);
 			if(rotate_angle_text > 90)
 			{
@@ -55,7 +55,7 @@ color(black())
 		rotate_around(center, radians(rotate_angle))
 		{
 			moveto(center);
-			lineto(center[0]-1*(rayon+getlinewidth()/2), center[1]);
+			lineto(center[$output_width]-1*(rayon+getlinewidth()/2), center[$output_height]);
 		}
 	}
 }
