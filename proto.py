@@ -52,7 +52,7 @@ args = parser.parse_args()
 #print(args.include)
 
 #with open("build/compile_commands.json") as f:
-with open(args.compile[0]+"/build/compile_commands.json") as f:
+with open(args.compile[0]+"/compile_commands.json") as f:
     db = json.load(f)
     
 #print("source : "+os.path.basename(args.source[0]))

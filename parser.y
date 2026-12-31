@@ -38,7 +38,8 @@
 #include <OpModule.h>
 #include <log.h>
 
-extern int yylex();
+extern int yylex(OpParser *p);
+
 
 void yyerror(Op **root, OpParser *p, const char *s);
 

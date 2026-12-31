@@ -178,7 +178,7 @@ foreach(source ${CPP_SOURCE})
 			    	OUTPUT
     				${pheader}
 					COMMAND ${Python3_EXECUTABLE}
-            			${CMAKE_SOURCE_DIR}/proto.py ${CPROTO_INCLUDES} --source ${source} --compile ${CMAKE_SOURCE_DIR}
+					${CMAKE_SOURCE_DIR}/proto.py ${CPROTO_INCLUDES} --source ${source} --compile ${CMAKE_BINARY_DIR}
     				DEPENDS ${source}
 					)
 			set_source_files_properties(
