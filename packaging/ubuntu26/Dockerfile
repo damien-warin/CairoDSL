@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bison \
     cproto \
     python3 \
+    python3-cairosvg \
+    python3-numpy \
+    python3-pil \
     pkg-config \
     ca-certificates \
     dpkg-dev \
